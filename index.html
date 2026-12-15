@@ -499,8 +499,6 @@
         </div>
         <div class="btn-row">
           <button class="primary" onclick="setNow()">Nyní (reálný čas)</button>
-          <button onclick="setPreset1974()">21. 6. 1974 (Ptačí rokle)</button>
-          <button onclick="setPresetKyriavar()">Test: Kyriavar</button>
         </div>
       </div>
 
@@ -1364,7 +1362,6 @@ async function searchCity() {
     }
   } catch (_) {}
 
-  // Sloučit a odstranit zjevné duplicity podle souřadnic a jména
   const combined = [...localHits];
   for (const r of remoteHits) {
     const isDup = combined.some(c =>
@@ -1590,8 +1587,6 @@ function setGregInputs(date) {
 }
 
 function setNow() { setGregInputs(new Date()); }
-function setPreset1974() { setGregInputs(new Date(1974, 5, 21, 21, 15)); }
-function setPresetKyriavar() { setGregInputs(new Date(2026, 11, 17, 12, 0)); }
 
 function applyArbionInput() {
   const arbY = parseInt(document.getElementById("arbYearInput").value, 10) || 2025;
