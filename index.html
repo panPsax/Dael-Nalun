@@ -99,6 +99,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 8px;
       border-bottom: 1px solid rgba(42, 58, 46, 0.6);
       padding-bottom: 8px;
     }
@@ -112,6 +113,10 @@
       color: var(--gold);
       border: 1px solid rgba(212, 166, 86, 0.35);
       font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 52%;
     }
 
     .badge-rare {
@@ -267,6 +272,58 @@
     .btn-row button {
       flex: 1;
       min-width: 120px;
+    }
+
+    .search-row {
+      display: flex;
+      gap: 8px;
+      align-items: stretch;
+    }
+    .search-row input {
+      flex: 1;
+      min-width: 0;
+    }
+    .search-row button {
+      width: auto;
+      flex-shrink: 0;
+      padding: 8px 14px;
+    }
+
+    .city-results {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 8px;
+      max-height: 220px;
+      overflow-y: auto;
+    }
+    .city-result-btn {
+      text-align: left;
+      padding: 8px 10px;
+      background: #101813;
+      border: 1px solid var(--border);
+      font-weight: 500;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .city-result-btn:hover {
+      background: #1b2820;
+      border-color: var(--gold);
+    }
+    .city-result-meta {
+      font-size: 0.76rem;
+      color: var(--muted);
+      font-weight: normal;
+      text-align: right;
+    }
+
+    .loc-panel {
+      margin-top: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
     }
 
     .tabs {
@@ -542,31 +599,52 @@
         </div>
       </div>
 
-      <div class="grid-3" style="margin-top:10px;">
-        <div>
-          <label for="latInput">Šířka (°N)</label>
-          <input type="number" id="latInput" step="0.0001" value="49.5576" />
+      <div class="loc-panel">
+        <!-- 1. Výběr ze seznamu nebo hledání obce -->
+        <div class="grid-2">
+          <div>
+            <label for="presetPlaceSelect">Vybrat město nebo lokalitu</label>
+            <select id="presetPlaceSelect"></select>
+          </div>
+          <div>
+            <label for="citySearchInput">Vyhledat libovolnou obec či město</label>
+            <div class="search-row">
+              <input type="text" id="citySearchInput" placeholder="např. Blatná, Tábor, Písek…" autocomplete="off" />
+              <button type="button" onclick="searchCity()">Najít</button>
+            </div>
+          </div>
         </div>
-        <div>
-          <label for="lonInput">Délka (°E)</label>
-          <input type="number" id="lonInput" step="0.0001" value="13.9506" />
+
+        <div id="cityResults" class="city-results hidden"></div>
+
+        <!-- 2. Souřadnice & Terén -->
+        <div class="grid-3">
+          <div>
+            <label for="latInput">Šířka (°N)</label>
+            <input type="number" id="latInput" step="0.0001" />
+          </div>
+          <div>
+            <label for="lonInput">Délka (°E)</label>
+            <input type="number" id="lonInput" step="0.0001" />
+          </div>
+          <div>
+            <label for="terrainSelect">Typ krajiny</label>
+            <select id="terrainSelect">
+              <option value="forest">Hluboký les / rokle</option>
+              <option value="wetland">Mokřad / rybníky (Blata)</option>
+              <option value="ridge">Hřeben / kopec</option>
+            </select>
+          </div>
         </div>
-        <div>
-          <label for="terrainSelect">Typ krajiny</label>
-          <select id="terrainSelect" onchange="updateVectorOnly()">
-            <option value="forest">Hluboký les / rokle</option>
-            <option value="wetland">Mokřad / rybníky (Blata)</option>
-            <option value="ridge">Hřeben / kopec</option>
-          </select>
+
+        <!-- 3. Akce pro aktuální GPS a počasí -->
+        <div class="btn-row" style="margin-top:0;">
+          <button type="button" class="primary" onclick="useGPS()">Získat aktuální polohu (GPS)</button>
+          <button type="button" onclick="fetchWeather()">Obnovit počasí</button>
         </div>
       </div>
 
-      <div class="btn-row">
-        <button onclick="resetBreznice()">Výchozí: Březnice</button>
-        <button onclick="useGPS()">Použít moji GPS</button>
-        <button onclick="fetchWeather()">Obnovit počasí</button>
-      </div>
-      <div class="muted-note" id="weatherStatus">Načítání meteorologických dat (Open-Meteo)...</div>
+      <div class="muted-note" id="weatherStatus">Načítání meteorologických dat…</div>
     </div>
 
     <!-- FENOLOGICKÉ ZÁZNAMY -->
@@ -618,7 +696,7 @@
 
 <script>
 // =========================================================================
-// 1. DATABÁZE ARBIONU
+// 1. DATABÁZE ARBIONU A LOKALIT
 // =========================================================================
 const MONTHS = [
   { id: 1, rila: "Nimavar", cz: "Měsíc odpočinku", symbolDesc: "Bezlistý strom s kořeny většími než koruna", tree: "Jedle", treeAttr: "odolnost, klid, trpělivost, hluboké kořeny", animal: "Jelen", animalAttr: "moudrost, vhled, mužská sexualita", desc: "Hluboký zimní klid, Lesní Síla proudí v kořenech." },
@@ -650,14 +728,52 @@ function numToRila(n) {
   return String(n);
 }
 
+const PRESET_PLACES = [
+  // Arbionské lokality
+  { id: "breznice", group: "Arbion", name: "Březnice", lat: 49.5576, lon: 13.9506, defaultTerrain: "forest" },
+  { id: "likovka", group: "Arbion", name: "Bratronice – Likovka / Kovašínské louky", lat: 49.3631, lon: 13.8556, defaultTerrain: "wetland" },
+  { id: "hojna-voda", group: "Arbion", name: "Hojná Voda (kostel sv. Anny)", lat: 48.7261, lon: 14.7246, defaultTerrain: "forest" },
+  { id: "kravi-hora", group: "Arbion", name: "Kraví hora (Hohenstein)", lat: 48.7302, lon: 14.7197, defaultTerrain: "ridge" },
+  { id: "svata-hora", group: "Arbion", name: "Svatá Hora u Příbrami", lat: 49.6850, lon: 14.0176, defaultTerrain: "ridge" },
+  { id: "sobeslav", group: "Arbion", name: "Soběslav (Blata)", lat: 49.2599, lon: 14.7186, defaultTerrain: "wetland" },
+  { id: "habr", group: "Arbion", name: "Golčův Jeníkov (Habr)", lat: 49.8156, lon: 15.4769, defaultTerrain: "forest" },
+  { id: "bezdez", group: "Arbion", name: "Hrad Bezděz", lat: 50.5390, lon: 14.7197, defaultTerrain: "ridge" },
+  // Města v ČR
+  { id: "blatna", group: "Města", name: "Blatná", lat: 49.4249, lon: 13.8822 },
+  { id: "strakonice", group: "Města", name: "Strakonice", lat: 49.2614, lon: 13.9024 },
+  { id: "tabor", group: "Města", name: "Tábor", lat: 49.4144, lon: 14.6578 },
+  { id: "budejovice", group: "Města", name: "České Budějovice", lat: 48.9745, lon: 14.4743 },
+  { id: "praha", group: "Města", name: "Praha", lat: 50.0755, lon: 14.4378 },
+  { id: "brno", group: "Města", name: "Brno", lat: 49.1951, lon: 16.6068 },
+  { id: "plzen", group: "Města", name: "Plzeň", lat: 49.7384, lon: 13.3736 },
+  { id: "olomouc", group: "Města", name: "Olomouc", lat: 49.5938, lon: 17.2509 },
+  { id: "hradec", group: "Města", name: "Hradec Králové", lat: 50.2104, lon: 15.8252 },
+  { id: "jihlava", group: "Města", name: "Jihlava", lat: 49.3961, lon: 15.5912 },
+  { id: "liberec", group: "Města", name: "Liberec", lat: 50.7663, lon: 15.0543 },
+  { id: "ostrava", group: "Města", name: "Ostrava", lat: 49.8209, lon: 18.2625 },
+  { id: "pardubice", group: "Města", name: "Pardubice", lat: 50.0343, lon: 15.7812 },
+  { id: "kvary", group: "Města", name: "Karlovy Vary", lat: 50.2319, lon: 12.8712 },
+  { id: "zlin", group: "Města", name: "Zlín", lat: 49.2244, lon: 17.6628 }
+];
+
 const EPOCH_YEAR = 1612;
-const BREZNICE = { lat: 49.5576, lon: 13.9506 };
+const INITIAL_LOCATION = { lat: 49.5576, lon: 13.9506, name: "Březnice", terrain: "forest" };
+const LOC_STORAGE_KEY = "arbion_location_v1";
 
 let state = {
-  lat: BREZNICE.lat,
-  lon: BREZNICE.lon,
+  lat: INITIAL_LOCATION.lat,
+  lon: INITIAL_LOCATION.lon,
+  locationName: INITIAL_LOCATION.name,
   weather: null
 };
+
+function normStr(str) {
+  return String(str || "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .trim();
+}
 
 // =========================================================================
 // 2. ČISTĚ OFFLINE ASTRONOMIE
@@ -925,7 +1041,7 @@ function computeFullState(dt) {
 }
 
 // =========================================================================
-// 5. GRAFICKÉ SYMBOLY & MANDORLA (VÝRAZNĚJŠÍ KLENBA CUNNUS MUNDI)
+// 5. GRAFICKÉ SYMBOLY & MANDORLA (CUNNUS MUNDI)
 // =========================================================================
 function getMonthGlyphInner(idx) {
   const col = "#e6e2d3";
@@ -1008,12 +1124,11 @@ function renderOrloj(data) {
       </radialGradient>
     </defs>
 
-    <!-- Výraznější vnější mandorlová klenba (Cunnus Mundi) -->
+    <!-- Vnější mandorlová klenba (Cunnus Mundi) -->
     <path d="M 250 44 C 160 76, 102 214, 108 316 C 115 422, 190 490, 250 520 C 310 490, 385 422, 392 316 C 398 214, 340 76, 250 44 Z"
           fill="url(#outerFoldGlow)" stroke="rgba(212,166,86,0.62)" stroke-width="2.2"/>
     <path d="M 250 51 C 168 82, 113 216, 119 315 C 125 416, 195 482, 250 511 C 305 482, 375 416, 381 315 C 387 216, 332 82, 250 51 Z"
           fill="none" stroke="rgba(126,194,143,0.28)" stroke-width="1"/>
-    <!-- Horní klenutí nad Kyriavarem -->
     <path d="M 214 100 Q 250 52 286 100" fill="none" stroke="rgba(212,166,86,0.82)" stroke-width="2.1" stroke-linecap="round"/>
 
     <text x="250" y="23" text-anchor="middle" fill="#d4a656" font-size="10" letter-spacing="2.8">KYRIAVAR · LARNACH-GHUNTU (ZIMNÍ PRAH)</text>
@@ -1149,21 +1264,188 @@ function renderOrloj(data) {
 }
 
 // =========================================================================
-// 6. POLE LESNÍ SÍLY & POČASÍ
+// 6. SPRÁVA POLOHY, POČASÍ & POLE LESNÍ SÍLY
 // =========================================================================
+function saveLocationState() {
+  try {
+    const payload = {
+      lat: state.lat,
+      lon: state.lon,
+      name: state.locationName,
+      terrain: document.getElementById("terrainSelect").value
+    };
+    localStorage.setItem(LOC_STORAGE_KEY, JSON.stringify(payload));
+  } catch (_) {}
+}
+
+function loadLocationState() {
+  try {
+    const raw = localStorage.getItem(LOC_STORAGE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (typeof parsed.lat === "number" && typeof parsed.lon === "number" && !isNaN(parsed.lat) && !isNaN(parsed.lon)) {
+      return parsed;
+    }
+  } catch (_) {}
+  return null;
+}
+
+function syncPresetDropdownSelection() {
+  const sel = document.getElementById("presetPlaceSelect");
+  const match = PRESET_PLACES.find(p =>
+    Math.abs(p.lat - state.lat) < 0.001 && Math.abs(p.lon - state.lon) < 0.001
+  );
+  sel.value = match ? match.id : "";
+}
+
+function setLocation(lat, lon, name, options = {}) {
+  state.lat = Math.round(lat * 10000) / 10000;
+  state.lon = Math.round(lon * 10000) / 10000;
+  state.locationName = name || `${state.lat.toFixed(4)}°, ${state.lon.toFixed(4)}°`;
+
+  document.getElementById("latInput").value = state.lat;
+  document.getElementById("lonInput").value = state.lon;
+  document.getElementById("weatherBadge").textContent = state.locationName;
+
+  if (options.terrain) {
+    document.getElementById("terrainSelect").value = options.terrain;
+  }
+
+  syncPresetDropdownSelection();
+  saveLocationState();
+  updateAll();
+
+  if (!options.skipFetch) {
+    fetchWeather();
+  }
+}
+
+async function searchCity() {
+  const qRaw = document.getElementById("citySearchInput").value.trim();
+  const resBox = document.getElementById("cityResults");
+  if (qRaw.length < 2) {
+    resBox.classList.remove("hidden");
+    resBox.innerHTML = `<div class="muted-note" style="margin:0;">Zadejte alespoň 2 znaky názvu obce nebo města.</div>`;
+    return;
+  }
+
+  resBox.classList.remove("hidden");
+  resBox.innerHTML = `<div class="muted-note" style="margin:0;">Hledám „${escapeHtml(qRaw)}“…</div>`;
+
+  const qNorm = normStr(qRaw);
+  const localHits = PRESET_PLACES
+    .filter(p => normStr(p.name).includes(qNorm))
+    .map(p => ({
+      name: p.name,
+      lat: p.lat,
+      lon: p.lon,
+      meta: p.group === "Arbion" ? "Arbionská lokalita" : "Česko (offline)",
+      defaultTerrain: p.defaultTerrain || null
+    }));
+
+  let remoteHits = [];
+  try {
+    const url = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(qRaw)}&count=6&language=cs&format=json`;
+    const res = await fetch(url);
+    if (res.ok) {
+      const data = await res.json();
+      if (Array.isArray(data.results)) {
+        remoteHits = data.results.map(r => {
+          const regionParts = [r.admin2, r.admin1, r.country_code].filter(Boolean);
+          return {
+            name: r.name,
+            lat: r.latitude,
+            lon: r.longitude,
+            meta: regionParts.join(" · "),
+            defaultTerrain: null
+          };
+        });
+      }
+    }
+  } catch (_) {}
+
+  // Sloučit a odstranit zjevné duplicity podle souřadnic a jména
+  const combined = [...localHits];
+  for (const r of remoteHits) {
+    const isDup = combined.some(c =>
+      normStr(c.name) === normStr(r.name) && Math.abs(c.lat - r.lat) < 0.02 && Math.abs(c.lon - r.lon) < 0.02
+    );
+    if (!isDup) combined.push(r);
+  }
+
+  if (!combined.length) {
+    resBox.innerHTML = `<div class="muted-note" style="margin:0;">Žádné místo nebylo nalezeno (zkuste přesnější název nebo zadejte souřadnice ručně).</div>`;
+    return;
+  }
+
+  resBox.innerHTML = "";
+  combined.slice(0, 7).forEach(item => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "city-result-btn";
+    btn.innerHTML = `
+      <span>${escapeHtml(item.name)}</span>
+      <span class="city-result-meta">${escapeHtml(item.meta)} (${item.lat.toFixed(3)}°, ${item.lon.toFixed(3)}°)</span>
+    `;
+    btn.addEventListener("click", () => {
+      document.getElementById("citySearchInput").value = item.name;
+      resBox.classList.add("hidden");
+      setLocation(item.lat, item.lon, item.name, { terrain: item.defaultTerrain });
+    });
+    resBox.appendChild(btn);
+  });
+}
+
+function escapeHtml(str) {
+  return String(str)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+function useGPS() {
+  if (!navigator.geolocation) return alert("Prohlížeč nepodporuje zjištění polohy GPS.");
+  const statusEl = document.getElementById("weatherStatus");
+  statusEl.textContent = "Zjišťuji vaši aktuální polohu GPS…";
+
+  navigator.geolocation.getCurrentPosition(async pos => {
+    const lat = Math.round(pos.coords.latitude * 10000) / 10000;
+    const lon = Math.round(pos.coords.longitude * 10000) / 10000;
+    let resolvedName = "Aktuální poloha (GPS)";
+
+    try {
+      const geoUrl = `https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${lon}&localityLanguage=cs`;
+      const res = await fetch(geoUrl);
+      if (res.ok) {
+        const geo = await res.json();
+        const place = geo.city || geo.locality || geo.principalSubdivision;
+        if (place) resolvedName = `${place} (GPS)`;
+      }
+    } catch (_) {}
+
+    document.getElementById("cityResults").classList.add("hidden");
+    setLocation(lat, lon, resolvedName);
+  }, () => {
+    alert("Nepodařilo se získat polohu GPS (zkontrolujte oprávnění v prohlížeči).");
+    fetchWeather();
+  }, { enableHighAccuracy: true, timeout: 10000 });
+}
+
 async function fetchWeather() {
   const statusEl = document.getElementById("weatherStatus");
-  statusEl.textContent = "Stahuji aktuální podmínky (Open-Meteo)...";
+  const coordStr = `${state.lat.toFixed(4)}° N, ${state.lon.toFixed(4)}° E`;
+  statusEl.textContent = `Stahuji aktuální podmínky pro ${state.locationName} (${coordStr})…`;
   try {
     const url = `https://api.open-meteo.com/v1/forecast?latitude=${state.lat}&longitude=${state.lon}&current=temperature_2m,relative_humidity_2m,precipitation,wind_speed_10m,is_day&timezone=auto`;
     const res = await fetch(url);
     if (!res.ok) throw new Error("HTTP error");
     const json = await res.json();
     state.weather = json.current;
-    statusEl.textContent = `Online data: ${state.weather.temperature_2m} °C · vlhkost ${state.weather.relative_humidity_2m} % · srážky ${state.weather.precipitation} mm · vítr ${state.weather.wind_speed_10m} km/h`;
+    statusEl.textContent = `${state.locationName} (${coordStr}) · Online data: ${state.weather.temperature_2m} °C · vlhkost ${state.weather.relative_humidity_2m} % · srážky ${state.weather.precipitation} mm · vítr ${state.weather.wind_speed_10m} km/h`;
   } catch (err) {
     state.weather = null;
-    statusEl.textContent = "Offline režim: vektor Pole Lesní Síly odvozen z denní doby, sezóny a terénu.";
+    statusEl.textContent = `${state.locationName} (${coordStr}) · Offline režim: vektor Pole Lesní Síly odvozen z denní doby, sezóny a terénu.`;
   }
   updateVectorOnly();
 }
@@ -1222,10 +1504,6 @@ function fmtTime(date) {
 function updateAll() {
   document.getElementById("valM").textContent = document.getElementById("inputM").value;
   document.getElementById("valF").textContent = parseFloat(document.getElementById("inputF").value).toFixed(1);
-
-  const lat = parseFloat(document.getElementById("latInput").value);
-  const lon = parseFloat(document.getElementById("lonInput").value);
-  if (!isNaN(lat) && !isNaN(lon)) { state.lat = lat; state.lon = lon; }
 
   const dt = getSelectedDateTime();
   const data = computeFullState(dt);
@@ -1329,29 +1607,6 @@ function jumpToMonth(monthIdx) {
   setGregInputs(new Date(gUTC.getUTCFullYear(), gUTC.getUTCMonth(), gUTC.getUTCDate(), 12, 0));
 }
 
-function resetBreznice() {
-  state.lat = BREZNICE.lat;
-  state.lon = BREZNICE.lon;
-  document.getElementById("latInput").value = state.lat;
-  document.getElementById("lonInput").value = state.lon;
-  document.getElementById("weatherBadge").textContent = "Březnice";
-  updateAll();
-  fetchWeather();
-}
-
-function useGPS() {
-  if (!navigator.geolocation) return alert("Prohlížeč nepodporuje GPS.");
-  navigator.geolocation.getCurrentPosition(pos => {
-    state.lat = Math.round(pos.coords.latitude * 10000) / 10000;
-    state.lon = Math.round(pos.coords.longitude * 10000) / 10000;
-    document.getElementById("latInput").value = state.lat;
-    document.getElementById("lonInput").value = state.lon;
-    document.getElementById("weatherBadge").textContent = "Moje GPS";
-    updateAll();
-    fetchWeather();
-  }, () => alert("Nepodařilo se získat polohu GPS."));
-}
-
 function logPheno(type) {
   const data = computeFullState(getSelectedDateTime());
   localStorage.setItem(type === "flower" ? "arbion_flower" : "arbion_leaf", data.isoVarda);
@@ -1365,6 +1620,7 @@ if ("serviceWorker" in navigator) {
 }
 
 (function init() {
+  // 1. Naplnění seznamu měsíců Arbionu
   const sel = document.getElementById("arbMonthSelect");
   MONTHS.forEach((m, idx) => {
     const opt = document.createElement("option");
@@ -1373,13 +1629,80 @@ if ("serviceWorker" in navigator) {
     sel.appendChild(opt);
   });
 
+  // 2. Naplnění výběru lokalit a měst
+  const placeSel = document.getElementById("presetPlaceSelect");
+  const placeholderOpt = document.createElement("option");
+  placeholderOpt.value = "";
+  placeholderOpt.textContent = "— Vyberte ze seznamu nebo zadejte vlastní —";
+  placeSel.appendChild(placeholderOpt);
+
+  const grpArbion = document.createElement("optgroup");
+  grpArbion.label = "Arbionské lokality";
+  const grpCities = document.createElement("optgroup");
+  grpCities.label = "Města v ČR";
+
+  PRESET_PLACES.forEach(p => {
+    const opt = document.createElement("option");
+    opt.value = p.id;
+    opt.textContent = p.name;
+    if (p.group === "Arbion") grpArbion.appendChild(opt);
+    else grpCities.appendChild(opt);
+  });
+  placeSel.appendChild(grpArbion);
+  placeSel.appendChild(grpCities);
+
+  placeSel.addEventListener("change", () => {
+    const chosen = PRESET_PLACES.find(p => p.id === placeSel.value);
+    if (!chosen) return;
+    document.getElementById("cityResults").classList.add("hidden");
+    setLocation(chosen.lat, chosen.lon, chosen.name, { terrain: chosen.defaultTerrain });
+  });
+
+  // 3. Posluchače pro hledání a souřadnice
+  document.getElementById("citySearchInput").addEventListener("keydown", (e) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      searchCity();
+    }
+  });
+
+  const onCoordManualChange = () => {
+    const lat = parseFloat(document.getElementById("latInput").value);
+    const lon = parseFloat(document.getElementById("lonInput").value);
+    if (isNaN(lat) || isNaN(lon)) return;
+    const match = PRESET_PLACES.find(p =>
+      Math.abs(p.lat - lat) < 0.001 && Math.abs(p.lon - lon) < 0.001
+    );
+    setLocation(lat, lon, match ? match.name : "Vlastní souřadnice");
+  };
+
+  document.getElementById("latInput").addEventListener("change", onCoordManualChange);
+  document.getElementById("lonInput").addEventListener("change", onCoordManualChange);
+
+  document.getElementById("terrainSelect").addEventListener("change", () => {
+    saveLocationState();
+    updateVectorOnly();
+  });
+
   document.getElementById("gregDateInput").addEventListener("change", updateAll);
   document.getElementById("gregTimeInput").addEventListener("change", updateAll);
-  document.getElementById("latInput").addEventListener("change", () => { updateAll(); fetchWeather(); });
-  document.getElementById("lonInput").addEventListener("change", () => { updateAll(); fetchWeather(); });
 
-  setNow();
-  fetchWeather();
+  // 4. Obnovení uložené polohy (nebo úvodní Březnice při prvním spuštění)
+  const savedLoc = loadLocationState();
+  const startLoc = savedLoc || INITIAL_LOCATION;
+
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, "0");
+  const d = String(now.getDate()).padStart(2, "0");
+  const hh = String(now.getHours()).padStart(2, "0");
+  const mm = String(now.getMinutes()).padStart(2, "0");
+  document.getElementById("gregDateInput").value = `${y}-${m}-${d}`;
+  document.getElementById("gregTimeInput").value = `${hh}:${mm}`;
+
+  setLocation(startLoc.lat, startLoc.lon, startLoc.name, {
+    terrain: startLoc.terrain || "forest"
+  });
 })();
 </script>
 </body>
