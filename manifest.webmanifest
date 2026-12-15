@@ -1,0 +1,19 @@
+{
+  "name": "Dael-Nalun — Arbionský orloj",
+  "short_name": "Dael-Nalun",
+  "description": "Arbionský mandorlový orloj, převodník času a výpočet Indexu Průlomu (Arith-Kana).",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0b100d",
+  "theme_color": "#0e1410",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
