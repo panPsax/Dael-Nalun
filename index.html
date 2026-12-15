@@ -405,22 +405,57 @@
       background: radial-gradient(circle, rgba(212,166,86,0.15), transparent);
     }
 
-    details summary {
-      cursor: pointer;
-      font-family: var(--font-serif);
-      font-size: 0.98rem;
-      color: var(--muted);
-      list-style: none;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
+    .flora-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 10px;
     }
-    details summary::-webkit-details-marker { display: none; }
-    details[open] summary {
+    @media (max-width: 520px) {
+      .flora-grid { grid-template-columns: 1fr; }
+    }
+    .flora-list {
+      margin: 4px 0 0;
+      padding: 0;
+      list-style: none;
+      font-size: 0.81rem;
+      color: var(--text);
+    }
+    .flora-list li {
+      margin-bottom: 4px;
+    }
+    .flora-list li strong {
+      color: var(--moss-bright);
+      font-weight: 600;
+    }
+    .flora-warn {
+      margin-top: 8px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: rgba(212, 166, 86, 0.08);
+      border: 1px solid rgba(212, 166, 86, 0.28);
+      font-size: 0.79rem;
+      color: #e6d7b6;
+    }
+
+    .ritual-item {
+      padding: 9px 11px;
+      border-radius: 9px;
+      background: var(--bg-card-2);
+      border: 1px solid rgba(212, 166, 86, 0.35);
+      margin-bottom: 8px;
+    }
+    .ritual-item:last-child { margin-bottom: 0; }
+    .ritual-title {
+      font-family: var(--font-serif);
+      font-size: 0.94rem;
       color: var(--gold);
-      margin-bottom: 12px;
-      padding-bottom: 8px;
-      border-bottom: 1px solid rgba(42, 58, 46, 0.6);
+      font-weight: 600;
+    }
+    .ritual-body {
+      font-size: 0.82rem;
+      color: var(--text);
+      margin-top: 3px;
     }
 
     .muted-note {
@@ -467,6 +502,7 @@
         <div class="stat-label">Měsíc (Daevar)</div>
         <div class="stat-val" id="heroMoon">—</div>
         <div class="stat-sub" id="heroMoonSub">—</div>
+        <div class="stat-sub" id="heroMoonTimes" style="color:#cbe6d2; margin-top:4px;">—</div>
       </div>
     </div>
   </section>
@@ -524,15 +560,44 @@
 
       <div class="grid-2" style="margin-top:12px;">
         <div class="stat-box">
-          <div class="stat-label">Gregoriánský ekvivalent</div>
+          <div class="stat-label">Gregoriánský ekvivalent &amp; Nebesa</div>
           <div class="stat-val" id="convGregOut">—</div>
           <div class="stat-sub" id="convSunOut">—</div>
+          <div class="stat-sub" id="convMoonOut">—</div>
         </div>
         <div class="stat-box">
           <div class="stat-label">Dlouhé cykly (Epocha 1612)</div>
           <div class="stat-val" id="convLongCycles">—</div>
           <div class="stat-sub" id="convYearCycle">—</div>
         </div>
+      </div>
+    </div>
+
+    <!-- AKTIVNÍ OBDOBÍ & PRAXE -->
+    <div class="card">
+      <h2>
+        <span>Karta období &amp; Praxe</span>
+        <span class="badge" id="periodBadge">—</span>
+      </h2>
+
+      <div id="activeRitualsList"></div>
+
+      <div class="grid-2" style="margin-top:10px;">
+        <div class="stat-box">
+          <div class="stat-label">Strom / rostlina znamení</div>
+          <div class="stat-val" id="margTree">—</div>
+          <div class="stat-sub" id="margTreeAttr">—</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Zvíře znamení</div>
+          <div class="stat-val" id="margAnimal">—</div>
+          <div class="stat-sub" id="margAnimalAttr">—</div>
+        </div>
+      </div>
+
+      <div class="stat-box" style="margin-top:10px;">
+        <div class="stat-label">Vliv dlouhých cyklů &amp; fáze Měsíce</div>
+        <div class="stat-sub" id="periodCyclesNote" style="color:var(--text);">—</div>
       </div>
     </div>
 
@@ -597,8 +662,19 @@
         </div>
       </div>
 
+      <div class="flora-grid">
+        <div class="stat-box">
+          <div class="stat-label">Vhodné dřeviny pro tento vektor</div>
+          <ul class="flora-list" id="vectorTreesList"></ul>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Doporučené byliny &amp; keře (Flora Arbionis)</div>
+          <ul class="flora-list" id="vectorHerbsList"></ul>
+        </div>
+      </div>
+      <div class="flora-warn hidden" id="vectorCaution"></div>
+
       <div class="loc-panel">
-        <!-- 1. Výběr ze seznamu nebo hledání obce -->
         <div class="grid-2">
           <div>
             <label for="presetPlaceSelect">Vybrat město nebo lokalitu</label>
@@ -615,7 +691,6 @@
 
         <div id="cityResults" class="city-results hidden"></div>
 
-        <!-- 2. Souřadnice & Terén -->
         <div class="grid-3">
           <div>
             <label for="latInput">Šířka (°N)</label>
@@ -635,7 +710,6 @@
           </div>
         </div>
 
-        <!-- 3. Akce pro aktuální GPS a počasí -->
         <div class="btn-row" style="margin-top:0;">
           <button type="button" class="primary" onclick="useGPS()">Získat aktuální polohu (GPS)</button>
           <button type="button" onclick="fetchWeather()">Obnovit počasí</button>
@@ -669,26 +743,6 @@
       </div>
     </div>
 
-    <!-- MARGINÁLNÍ DATA: ZVÍŘETNÍK & BYLINNÍK -->
-    <details class="card">
-      <summary>
-        <span>Marginální korespondence: Zvířetník &amp; Bylinník měsíce</span>
-        <span class="badge">Rozbalit</span>
-      </summary>
-      <div class="grid-2">
-        <div class="stat-box">
-          <div class="stat-label">Strom / rostlina znamení</div>
-          <div class="stat-val" id="margTree">—</div>
-          <div class="stat-sub" id="margTreeAttr">—</div>
-        </div>
-        <div class="stat-box">
-          <div class="stat-label">Zvíře znamení</div>
-          <div class="stat-val" id="margAnimal">—</div>
-          <div class="stat-sub" id="margAnimalAttr">—</div>
-        </div>
-      </div>
-    </details>
-
   </section>
 </main>
 
@@ -697,20 +751,167 @@
 // 1. DATABÁZE ARBIONU A LOKALIT
 // =========================================================================
 const MONTHS = [
-  { id: 1, rila: "Nimavar", cz: "Měsíc odpočinku", symbolDesc: "Bezlistý strom s kořeny většími než koruna", tree: "Jedle", treeAttr: "odolnost, klid, trpělivost, hluboké kořeny", animal: "Jelen", animalAttr: "moudrost, vhled, mužská sexualita", desc: "Hluboký zimní klid, Lesní Síla proudí v kořenech." },
-  { id: 2, rila: "Nirthavar", cz: "Kamenný měsíc", symbolDesc: "Kámen obklopený kořeny", tree: "Borovice", treeAttr: "houževnatost, odolnost, rozhled", animal: "Vlk", animalAttr: "loajalita, strategie, rodinné vazby", desc: "Les spí, Síla začíná velmi pomalu stoupat." },
-  { id: 3, rila: "Ravienvar", cz: "Měsíc lesních květů", symbolDesc: "Výhonek vyrůstající ze země", tree: "Lípa", treeAttr: "intuice, skrytá moudrost", animal: "Rys", animalAttr: "tajemství, imaginace, cesta", desc: "První probouzení, Síla stoupá ze země do kmenů." },
-  { id: 4, rila: "Aeldirvar", cz: "Měsíc rostoucího světla", symbolDesc: "Sluneční paprsky pronikající mezi stromy", tree: "Dub", treeAttr: "síla, stabilita, ochrana", animal: "Medvěd", animalAttr: "moc, regenerace, propojení s přírodou", desc: "Rychlé probouzení, Síla stoupá do větví a prvních listů." },
-  { id: 5, rila: "Vienavar", cz: "Měsíc plného květu", symbolDesc: "Rozkvetlý strom", tree: "Bříza", treeAttr: "nový začátek, očista, lehkost", animal: "Káně", animalAttr: "rychlost, bystrá mysl, nadhled", desc: "Les plně ožívá a Lesní Síla plně proudí." },
-  { id: 6, rila: "Sulavar", cz: "Měsíc vrcholného slunce", symbolDesc: "Slunce v zenitu nad lesem", tree: "Olše", treeAttr: "hravost, vodní Síly", animal: "Vydra", animalAttr: "radost, přizpůsobivost, kreativita", desc: "Nejdelší dny, Síla dosahuje vrcholu v korunách." },
-  { id: 7, rila: "Larnachvar", cz: "Měsíc listů", symbolDesc: "Jelen s mohutným parožím a pyjem", tree: "Javor", treeAttr: "proměna, dualita", animal: "Had", animalAttr: "léčení, vnitřní transformace", desc: "Maximální síla a plodnost, nejvyšší šance na Průlomy." },
-  { id: 8, rila: "Vyrthavar", cz: "Měsíc plodů", symbolDesc: "Plody a semena", tree: "Jasan", treeAttr: "flexibilita, bojovnost", animal: "Liška", animalAttr: "mazanost, inteligence, talent", desc: "Dozrávání a hojnost, Síla sestupuje z korun k zemi." },
-  { id: 9, rila: "Erlaivar", cz: "Měsíc barevných listů", symbolDesc: "Barevné listy", tree: "Habr", treeAttr: "klid, čas, skrytá síla", animal: "Sova", animalAttr: "Měsíc, introspekce, vnímavost", desc: "Síla proudí zejména kmeny stromů." },
-  { id: 10, rila: "Siaravar", cz: "Měsíc deště", symbolDesc: "Déšť padající na les", tree: "Buk", treeAttr: "vytrvalost, zemská Síla, pravda", animal: "Jezevec", animalAttr: "houževnatost, odvaha, strategie", desc: "S deštěm je sestupný vektor Lesní Síly největší." },
-  { id: 11, rila: "Moravar", cz: "Měsíc smrti", symbolDesc: "Padající list", tree: "Kaštan", treeAttr: "ochrana, rovnováha, péče", animal: "Volavka", animalAttr: "síla skrytá v jemnosti, krása, citlivost", desc: "Stromy ztrácejí listy, Síla klesá do kmenů a kořenů." },
-  { id: 12, rila: "Bauravar", cz: "Měsíc mlhy", symbolDesc: "Mlha mezi stromy", tree: "Černý bez", treeAttr: "magie, plodnost, příčina a následek", animal: "Havran", animalAttr: "poselství, proměna, nekonečný cyklus", desc: "Síla je skryta v zemi, mlhy otevírají cestu k Průlomům." },
-  { id: 13, rila: "Kyriavar", cz: "Měsíc spočinutí", symbolDesc: "Spirála / ženský klín (Varda-Erech)", tree: "Hloh", treeAttr: "svoboda, cesta, Vnitřní Les", animal: "Kuna", animalAttr: "energie, pohyb, ženská sexualita", desc: "Pětidenní přechod mimo čas, hranice světů je nejtenčí." }
+  {
+    id: 1, rila: "Nimavar", cz: "Měsíc odpočinku",
+    symbolDesc: "Bezlistý strom s kořeny většími než koruna",
+    tree: "Jedle", treeAttr: "odolnost, klid, trpělivost, hluboké kořeny",
+    animal: "Jelen", animalAttr: "moudrost, vhled, mužská sexualita",
+    desc: "Hluboký zimní klid, Lesní Síla proudí v kořenech.",
+    practiceTitle: "Sezónní zaměření: Kořenové ticho a Ferah Lyna",
+    practiceText: "Síla spí pod zemí a proudí výhradně kořenovým systémem. Vhodné pro tiché naslouchání u starých jedlí či dubů, udržování naladění amuletů (Accordatio) a obětování pramenité vody (Ferah Lyna) u nezamrzlých vývěrů."
+  },
+  {
+    id: 2, rila: "Nirthavar", cz: "Kamenný měsíc",
+    symbolDesc: "Kámen obklopený kořeny",
+    tree: "Borovice", treeAttr: "houževnatost, odolnost, rozhled",
+    animal: "Vlk", animalAttr: "loajalita, strategie, rodinné vazby",
+    desc: "Les spí, Síla začíná velmi pomalu stoupat.",
+    practiceTitle: "Sezónní zaměření: Práce s kamenem (Valeh en Nirt)",
+    practiceText: "Období prvního nepatrného vzestupu v podloží a dřevě. Vhodné pro klidovou meditaci u skalních výchozů a granodioritových bloků, provádění rituálu Valeh en Nirt (pírko a kámen) a vykuřování jalovcem před probuzením lesa."
+  },
+  {
+    id: 3, rila: "Ravienvar", cz: "Měsíc lesních květů",
+    symbolDesc: "Výhonek vyrůstající ze země",
+    tree: "Lípa", treeAttr: "intuice, skrytá moudrost",
+    animal: "Rys", animalAttr: "tajemství, imaginace, cesta",
+    desc: "První probouzení, Síla stoupá ze země do kmenů.",
+    practiceTitle: "Rituál období: Ravien-Taraen (Rituál prvního květu)",
+    practiceText: "Při spatření prvního lesního květu se provádí očista pramenitou vodou, tichá meditace u mladého stromu a sběr prvních bylin pro jarní kadidlo, které otevírá smysly nastupujícímu proudění."
+  },
+  {
+    id: 4, rila: "Aeldirvar", cz: "Měsíc rostoucího světla",
+    symbolDesc: "Sluneční paprsky pronikající mezi stromy",
+    tree: "Dub", treeAttr: "síla, stabilita, ochrana",
+    animal: "Medvěd", animalAttr: "moc, regenerace, propojení s přírodou",
+    desc: "Rychlé probouzení, Síla stoupá do větví a prvních listů.",
+    practiceTitle: "Rituál období: Elaren-Nivion (Oživení životní síly)",
+    practiceText: "Čas rychlého vzestupného toku a prudkého rozvoje mykorhizních sítí. Hlavní obřad zahrnuje celonoční bdění v lese a postupné otevírání smyslů proudům stoupajícím ze země do kmenů a mladých listů."
+  },
+  {
+    id: 5, rila: "Vienavar", cz: "Měsíc plného květu",
+    symbolDesc: "Rozkvetlý strom",
+    tree: "Bříza", treeAttr: "nový začátek, očista, lehkost",
+    animal: "Káně", animalAttr: "rychlost, bystrá mysl, nadhled",
+    desc: "Les plně ožívá a Lesní Síla plně proudí.",
+    practiceTitle: "Sezónní zaměření: Ybise Arba & tvorba sigil",
+    practiceText: "Vzestupný proud je plný a přístupný skrze břízu a lípu. Vhodná doba pro zavěšování bílých hlemýždích ulit na tenké větve (Ybise Arba), práci s Etheieou (novoluní ve Vienavaru je příznivé pro aktivaci sigilu spojení s lesem) a ladění nových artefaktů."
+  },
+  {
+    id: 6, rila: "Sulavar", cz: "Měsíc vrcholného slunce",
+    symbolDesc: "Slunce v zenitu nad lesem",
+    tree: "Olše", treeAttr: "hravost, vodní Síly",
+    animal: "Vydra", animalAttr: "radost, přizpůsobivost, kreativita",
+    desc: "Nejdelší dny, Síla dosahuje vrcholu v korunách.",
+    practiceTitle: "Sezónní zaměření: Vrchol koruny a slunovratová příprava",
+    practiceText: "Vektor Síly vrcholí ve slunci a vodě (olše, vrba). Čas intenzivního cyklického ladění předmětů ve vodě a korunách, práce s pelyňkem pro udržení pozornosti a příprava na letní slunovrat."
+  },
+  {
+    id: 7, rila: "Larnachvar", cz: "Měsíc listů",
+    symbolDesc: "Jelen s mohutným parožím a pyjem",
+    tree: "Javor", treeAttr: "proměna, dualita",
+    animal: "Had", animalAttr: "léčení, vnitřní transformace",
+    desc: "Maximální síla a plodnost, nejvyšší šance na Průlomy.",
+    practiceTitle: "Rituály období: Sulavar-Eryvion & Larnach-Gol",
+    practiceText: "Měsíc maximální hustoty Pole a nejvyšší pravděpodobnosti Průlomů. Praktikují se noční obřady na Místech Síly po celodenním půstu (práce s ohněm, pelyňkem, posvátnou sexualitou či rituální Obětí), případně dynamické naladění na mužský princip (Larnach-Gol)."
+  },
+  {
+    id: 8, rila: "Vyrthavar", cz: "Měsíc plodů",
+    symbolDesc: "Plody a semena",
+    tree: "Jasan", treeAttr: "flexibilita, bojovnost",
+    animal: "Liška", animalAttr: "mazanost, inteligence, talent",
+    desc: "Dozrávání a hojnost, Síla sestupuje z korun k zemi.",
+    practiceTitle: "Sezónní zaměření: Vyrn Nacha a sestupná transformace",
+    practiceText: "Sklizeň a obrat vektoru z korun k zemi. Ideální doba pro zdobení pahýlů a kůlů (Vyrn Nacha) k ukotvení letních vhledů, práci s jasanem pro přemosťování nebeského a zemského proudu a sběr šípků či plodů."
+  },
+  {
+    id: 9, rila: "Erlaivar", cz: "Měsíc barevných listů",
+    symbolDesc: "Barevné listy",
+    tree: "Habr", treeAttr: "klid, čas, skrytá síla",
+    animal: "Sova", animalAttr: "Měsíc, introspekce, vnímavost",
+    desc: "Síla proudí zejména kmeny stromů.",
+    practiceTitle: "Rituál období: Erlaí-Larnach (Transformace listů)",
+    practiceText: "Obřad prováděný v době podzimní rovnodennosti a přechodu Síly do kmenů. Zahrnuje sběr barevných listů, tvorbu dočasných přírodních mandal na mýtinách a rituální poděkování (Dei) za celoroční poznání."
+  },
+  {
+    id: 10, rila: "Siaravar", cz: "Měsíc deště",
+    symbolDesc: "Déšť padající na les",
+    tree: "Buk", treeAttr: "vytrvalost, zemská Síla, pravda",
+    animal: "Jezevec", animalAttr: "houževnatost, odvaha, strategie",
+    desc: "S deštěm je sestupný vektor Lesní Síly největší.",
+    practiceTitle: "Rituál období: Siaravar-Lethet (Sestup s deštěm)",
+    practiceText: "Dešťová voda stahuje Lesní Sílu z atmosféry zpět do půdy. Obřad využívá déšť jako vodič – zahrnuje pobyt či koupel v dešti na Místě Síly, kontakt s bukovými porosty a hluboké uzemnění."
+  },
+  {
+    id: 11, rila: "Moravar", cz: "Měsíc smrti",
+    symbolDesc: "Padající list",
+    tree: "Kaštan", treeAttr: "ochrana, rovnováha, péče",
+    animal: "Volavka", animalAttr: "síla skrytá v jemnosti, krása, citlivost",
+    desc: "Stromy ztrácejí listy, Síla klesá do kmenů a kořenů.",
+    practiceTitle: "Rituál období: Moravar-Arven (Kořeny smrti)",
+    practiceText: "Symbolické pohřbívání „plodů“ končícího roku: na klidném místě se vyhloubí malá jamka, do níž se uloží drobné rituální předměty či organické zbytky reprezentující zkušenosti uplynulého roku. Příprava na ticho a Rupturu Humidu v mlhách."
+  },
+  {
+    id: 12, rila: "Bauravar", cz: "Měsíc mlhy",
+    symbolDesc: "Mlha mezi stromy",
+    tree: "Černý bez", treeAttr: "magie, plodnost, příčina a následek",
+    animal: "Havran", animalAttr: "poselství, proměna, nekonečný cyklus",
+    desc: "Síla je skryta v zemi, mlhy otevírají cestu k Průlomům.",
+    practiceTitle: "Sezónní zaměření: Mlha, práh a kontrola Falešných Průvodců",
+    practiceText: "Povrchový tok ustává, avšak hustá mlha a vysoká vlhkost v údolích a mokřadech zvyšují nestabilitu hranice světů (akustické anomálie u vody). Zvýšená bdělost vůči klamům (Ducēs Falsi) – vhodné je očištění prostoru jalovcem a třezalkou."
+  },
+  {
+    id: 13, rila: "Kyriavar", cz: "Měsíc spočinutí",
+    symbolDesc: "Spirála / ženský klín (Varda-Erech)",
+    tree: "Hloh", treeAttr: "svoboda, cesta, Vnitřní Les",
+    animal: "Kuna", animalAttr: "energie, pohyb, ženská sexualita",
+    desc: "Pětidenní přechod mimo čas, hranice světů je nejtenčí.",
+    practiceTitle: "Rituál období: Linn-Sinit (Ticho nového začátku)",
+    practiceText: "Období Varda-Erech („Bezčasí“). Topiarius jej popisuje jako „vstup do semene času“. Zahrnuje několikadenní naprosté mlčení, minimální vnější aktivitu, odstřižení od ruchu a ponoření do nejhlubších vrstev vědomí před novým cyklem."
+  }
 ];
+
+const HOLIDAY_DETAILS = {
+  "ghuntu": {
+    title: "Larnach-Ghuntu (Zrození Lesního Boha)",
+    text: "Zimní slunovrat (1. Nimavar). Hluboko pod zemí začíná nový cyklus vzestupu. Zapalují se malé rituální ohně symbolizující jiskru života přetrvávající v hlubinách zimy; tradiční čas pro řez dubového jmelí."
+  },
+  "taraen": {
+    title: "Vien-Taraen (Obřad prvního květu)",
+    text: "Pohyblivý fenologický svátek dne, kdy se v lese objeví první květ. Zahrnuje očistu pramenitou vodou (Ferah Lyna) a naladění smyslů na probouzející se síť."
+  },
+  "mael": {
+    title: "Elaren-Mael (Práce životní síly)",
+    text: "Jarní rovnodennost (1. Aeldirvar). Síla začíná plně proudit ze země vzhůru. Den určený pro aktivaci záměrů, zahájení rituálu Elaren-Nivion a čištění starých spojení."
+  },
+  "nairvael": {
+    title: "Nimae-Nairvael (Plodnost Lesní Bohyně)",
+    text: "Letní slunovrat (3. Larnachvar). Síla vrcholí v korunách i na dně roklí. Pravděpodobnost Průlomů je nejvyšší (S = 10). Vrcholný čas pro otevření Cunnus Mundi skrze Sulavar-Eryvion či tělesnou Oběť."
+  },
+  "tartar": {
+    title: "Elai-Tartar (Pravda života)",
+    text: "Podzimní rovnodennost (6. Siaravar). Lesní Síla se definitivně stahuje z korun zpět do kořenů. Den poděkování (Dei), sklizně poznatků a bilancování vnitřní integrity."
+  },
+  "ebrin": {
+    title: "Larnach-Ébrin (Odchod Listí)",
+    text: "Pohyblivý fenologický svátek dne, kdy spadne poslední list z dubu. Rituál tichého loučení a vědomého ukládání proudů Lesní Síly do zimního kořenového rezervoáru."
+  },
+  "varda_erech": {
+    title: "Varda-Erech (Bezčasí)",
+    text: "Pět dnů Kyriavaru mimo běžný roční běh. Hranice mezi Vnějším a Vnitřním Lesem je nejtenčí – doba nejvhodnější pro Linn-Sinit (hluboké mlčení), s nejvyšším rizikem či darem Úplného Průlomu."
+  },
+  "eryvion": {
+    title: "Daevar-Vaelin-Eryvion (Noc extatického vidění)",
+    text: "Úplněk v měsíci Larnachvaru – nejsilnější noc roku pro práci s kadidly (jalovec, pelyněk), noční kontemplaci v Ohniscích a hledání přímého kontaktu s Vnitřním Lesem."
+  },
+  "zennah": {
+    title: "Daevar-Linn-Zennah (Den jednoty)",
+    text: "Mimořádně vzácná shoda novoluní přímo během dnů Kyriavaru. Nejklidnější okamžik roku, kdy veškerá Síla odpočívá hluboko v zemi – určený k čisté meditaci jednoty bez vnějších rituálů."
+  },
+  "soborian": {
+    title: "Soborian-Varda (Dny tvorů)",
+    text: "Tři dny před úplňkem v každém měsíci. Zvyšuje se aktivita lesní zvěře jako Průvodců. Vhodný čas pro tiché sledování Znamení (Signum), chování ptáků i zvěře a pokládání jemných darů."
+  }
+};
 
 const RILA_NUMS = {
   1: "un", 2: "do", 3: "tri", 4: "kar", 5: "go",
@@ -727,7 +928,6 @@ function numToRila(n) {
 }
 
 const PRESET_PLACES = [
-  // Arbionské lokality
   { id: "breznice", group: "Arbion", name: "Březnice", lat: 49.5576, lon: 13.9506, defaultTerrain: "forest" },
   { id: "likovka", group: "Arbion", name: "Bratronice – Likovka / Kovašínské louky", lat: 49.3631, lon: 13.8556, defaultTerrain: "wetland" },
   { id: "hojna-voda", group: "Arbion", name: "Hojná Voda (kostel sv. Anny)", lat: 48.7261, lon: 14.7246, defaultTerrain: "forest" },
@@ -736,7 +936,6 @@ const PRESET_PLACES = [
   { id: "sobeslav", group: "Arbion", name: "Soběslav (Blata)", lat: 49.2599, lon: 14.7186, defaultTerrain: "wetland" },
   { id: "habr", group: "Arbion", name: "Golčův Jeníkov (Habr)", lat: 49.8156, lon: 15.4769, defaultTerrain: "forest" },
   { id: "bezdez", group: "Arbion", name: "Hrad Bezděz", lat: 50.5390, lon: 14.7197, defaultTerrain: "ridge" },
-  // Města v ČR
   { id: "blatna", group: "Města", name: "Blatná", lat: 49.4249, lon: 13.8822 },
   { id: "strakonice", group: "Města", name: "Strakonice", lat: 49.2614, lon: 13.9024 },
   { id: "tabor", group: "Města", name: "Tábor", lat: 49.4144, lon: 14.6578 },
@@ -774,7 +973,7 @@ function normStr(str) {
 }
 
 // =========================================================================
-// 2. ČISTĚ OFFLINE ASTRONOMIE
+// 2. ČISTĚ OFFLINE ASTRONOMIE (SLUNCE, MĚSÍC + VÝCHOD/ZÁPAD, PLANETY)
 // =========================================================================
 const DEG = Math.PI / 180;
 const RAD = 180 / Math.PI;
@@ -813,44 +1012,135 @@ function getSunLongitude(date) {
   return mod360(M + C + 180 + 102.9372);
 }
 
-function getMoonData(date) {
+function getMoonEcliptic(date) {
   const d = toJulian(date) - 2451545.0;
-  const Lm = mod360(218.316 + 13.176396 * d);
-  const Mm = mod360(134.963 + 13.064993 * d);
-  const sunLon = getSunLongitude(date);
+  const Lm = mod360(218.3164477 + 13.17639648 * d);
+  const Mm = mod360(134.9633964 + 13.06499295 * d);
+  const Ms = mod360(357.5291092 + 0.98560028 * d);
+  const D  = mod360(297.8501921 + 12.19074912 * d);
+  const F  = mod360(93.2720950  + 13.22935024 * d);
 
-  const moonLon = mod360(
-    Lm + 6.289 * Math.sin(Mm * DEG)
-    - 1.274 * Math.sin((Mm - 2 * (Lm - sunLon)) * DEG)
-    + 0.658 * Math.sin(2 * (Lm - sunLon) * DEG)
+  const lon = mod360(
+    Lm
+    + 6.289 * Math.sin(Mm * DEG)
+    - 1.274 * Math.sin((Mm - 2 * D) * DEG)
+    + 0.658 * Math.sin(2 * D * DEG)
+    + 0.214 * Math.sin(2 * Mm * DEG)
+    - 0.186 * Math.sin(Ms * DEG)
+    - 0.114 * Math.sin(2 * F * DEG)
   );
+  const latEcl =
+    5.128 * Math.sin(F * DEG)
+    + 0.280 * Math.sin((Mm + F) * DEG)
+    - 0.278 * Math.sin((F - Mm) * DEG)
+    - 0.173 * Math.sin((F - 2 * D) * DEG);
+
+  const parallax =
+    0.9507
+    + 0.0518 * Math.cos(Mm * DEG)
+    + 0.0095 * Math.cos((Mm - 2 * D) * DEG)
+    + 0.0078 * Math.cos(2 * D * DEG)
+    + 0.0028 * Math.cos(2 * Mm * DEG);
+
+  return { lon, latEcl, parallax, d };
+}
+
+function getMoonAltitude(date, lat, lon) {
+  const { lon: lam, latEcl: bet, parallax, d } = getMoonEcliptic(date);
+  const eps = (23.4393 - 0.0000004 * d) * DEG;
+  const lR = lam * DEG;
+  const bR = bet * DEG;
+
+  const sinDec = Math.sin(bR) * Math.cos(eps) + Math.cos(bR) * Math.sin(eps) * Math.sin(lR);
+  const dec = Math.asin(Math.max(-1, Math.min(1, sinDec)));
+  const yEq = Math.sin(lR) * Math.cos(eps) - Math.tan(bR) * Math.sin(eps);
+  const xEq = Math.cos(lR);
+  const ra = mod360(Math.atan2(yEq, xEq) * RAD);
+
+  const gmst = mod360(280.46061837 + 360.98564736629 * d);
+  const H = (gmst + lon - ra) * DEG;
+  const latR = lat * DEG;
+  const sinAlt = Math.sin(latR) * Math.sin(dec) + Math.cos(latR) * Math.cos(dec) * Math.cos(H);
+  const geomAlt = Math.asin(Math.max(-1, Math.min(1, sinAlt))) * RAD;
+
+  // Topocentrická výška (korekce na horizontální paralaxu) a hranice východu/západu horního okraje
+  const topoAlt = geomAlt - parallax * Math.cos(geomAlt * DEG);
+  const h0 = 0.7275 * parallax - 0.5667;
+  return {
+    geomAlt,
+    topoAlt,
+    diff: geomAlt - h0
+  };
+}
+
+function getMoonTimesForLocalDate(y, m, d, lat, lon) {
+  let moonrise = null;
+  let moonset = null;
+  let prev = getMoonAltitude(new Date(y, m, d, 0, 0, 0), lat, lon);
+
+  for (let min = 10; min <= 1440; min += 10) {
+    const cur = getMoonAltitude(new Date(y, m, d, 0, min, 0), lat, lon);
+    if (!moonrise && prev.diff < 0 && cur.diff >= 0) {
+      const frac = -prev.diff / (cur.diff - prev.diff);
+      moonrise = new Date(y, m, d, 0, (min - 10) + frac * 10, 0);
+    }
+    if (!moonset && prev.diff >= 0 && cur.diff < 0) {
+      const frac = prev.diff / (prev.diff - cur.diff);
+      moonset = new Date(y, m, d, 0, (min - 10) + frac * 10, 0);
+    }
+    prev = cur;
+  }
+
+  return { moonrise, moonset };
+}
+
+function getMoonData(date, lat, lon) {
+  const { lon: moonLon } = getMoonEcliptic(date);
+  const sunLon = getSunLongitude(date);
   const elong = mod360(moonLon - sunLon);
   const illum = (1 - Math.cos(elong * DEG)) / 2;
   const ageDays = (elong / 360) * 29.530588853;
 
-  let phaseKey, phaseCz, phaseRila;
+  let phaseKey, phaseCz, phaseRila, phaseNote;
   if (elong < 22.5 || elong >= 337.5) {
     phaseKey = "new"; phaseCz = "Nov"; phaseRila = "Daevar-Linn";
+    phaseNote = "Minimální aktivita na povrchu, intenzivní proudění v kořenech. Vhodné pro hlubokou meditaci.";
   } else if (elong < 67.5) {
     phaseKey = "waxing_crescent"; phaseCz = "Dorůstající srpek"; phaseRila = "Daevar-Linn → Nim";
+    phaseNote = "Přechod z kořenové aktivity k pomalému vzestupu.";
   } else if (elong < 112.5) {
     phaseKey = "first_quarter"; phaseCz = "První čtvrť"; phaseRila = "Daevar-Nim";
+    phaseNote = "Lesní Síla zřetelně stoupá – příznivé pro aktivační rituály a práci s rostoucí energií.";
   } else if (elong < 157.5) {
     phaseKey = "waxing_gibbous"; phaseCz = "Dorůstající Měsíc"; phaseRila = "Daevar-Nim → Vaelin";
+    phaseNote = "Pole houstne směrem k vrcholu úplňkové aktivity.";
   } else if (elong < 202.5) {
     phaseKey = "full"; phaseCz = "Úplněk"; phaseRila = "Daevar-Vaelin";
+    phaseNote = "Maximum lunární aktivity Pole – nejlepší čas pro kontakt s Průvodci a Průlomy.";
   } else if (elong < 247.5) {
     phaseKey = "waning_gibbous"; phaseCz = "Couvající Měsíc"; phaseRila = "Daevar-Vaelin → Mor";
+    phaseNote = "Doznívání vrcholné vlny, vhodné ke zpracování vhledů.";
   } else if (elong < 292.5) {
     phaseKey = "last_quarter"; phaseCz = "Poslední čtvrť"; phaseRila = "Daevar-Mor";
+    phaseNote = "Intenzita klesá, prostor pro transformační práci a možná nečekaná prolomení bariéry.";
   } else {
     phaseKey = "waning_crescent"; phaseCz = "Ubývající srpek"; phaseRila = "Daevar-Mor → Linn";
+    phaseNote = "Stahování energie zpět ke klidu a do podzemní sítě.";
   }
 
   const daysToFull = ((180 - elong + 360) % 360) / 360 * 29.530588853;
   const isSoborianVarda = daysToFull > 0 && daysToFull <= 3.0;
 
-  return { elong, illum, ageDays, phaseKey, phaseCz, phaseRila, isSoborianVarda, moonLon };
+  let alt = null, times = { moonrise: null, moonset: null };
+  if (typeof lat === "number" && typeof lon === "number") {
+    alt = getMoonAltitude(date, lat, lon);
+    times = getMoonTimesForLocalDate(date.getFullYear(), date.getMonth(), date.getDate(), lat, lon);
+  }
+
+  return {
+    elong, illum, ageDays, phaseKey, phaseCz, phaseRila, phaseNote,
+    isSoborianVarda, moonLon, alt, moonrise: times.moonrise, moonset: times.moonset
+  };
 }
 
 function getPlanetaryLongitude(planet, d) {
@@ -884,7 +1174,7 @@ function evaluatePlanetaryFactor(date) {
   const d = toJulian(date) - 2451545.0;
   const bodies = [
     { name: "Slunce", lon: getSunLongitude(date) },
-    { name: "Měsíc", lon: getMoonData(date).moonLon },
+    { name: "Měsíc", lon: getMoonEcliptic(date).lon },
     { name: "Merkur", lon: getPlanetaryLongitude("mercury", d) },
     { name: "Venuše", lon: getPlanetaryLongitude("venus", d) },
     { name: "Mars", lon: getPlanetaryLongitude("mars", d) },
@@ -959,9 +1249,11 @@ function getLongCycles(arbStartYear) {
 
 function checkKyriavarNewMoonInYear(arbStartYear) {
   const endY = arbStartYear + 1;
-  let prevElong = getMoonData(new Date(Date.UTC(endY, 11, 15, 12, 0))).elong;
+  let prevElong = getMoonEcliptic(new Date(Date.UTC(endY, 11, 15, 12, 0))).lon - getSunLongitude(new Date(Date.UTC(endY, 11, 15, 12, 0)));
+  prevElong = mod360(prevElong);
   for (let d = 16; d <= 20; d++) {
-    const curElong = getMoonData(new Date(Date.UTC(endY, 11, d, 12, 0))).elong;
+    const dtTest = new Date(Date.UTC(endY, 11, d, 12, 0));
+    const curElong = mod360(getMoonEcliptic(dtTest).lon - getSunLongitude(dtTest));
     if (prevElong > 300 && curElong < 60) return d;
     prevElong = curElong;
   }
@@ -995,7 +1287,7 @@ function computeFullState(dt) {
   const arb = gregorianDateToArbion(vardaDate.getFullYear(), vardaDate.getMonth(), vardaDate.getDate());
   const monthObj = MONTHS[arb.monthIdx];
   const cycles = getLongCycles(arb.arbStartYear);
-  const moon = getMoonData(dt);
+  const moon = getMoonData(dt, state.lat, state.lon);
   const planets = evaluatePlanetaryFactor(dt);
   const sunLon = getSunLongitude(dt);
 
@@ -1017,19 +1309,19 @@ function computeFullState(dt) {
   const arithKana = Math.round((S + L + planets.P + C + M) * F * 10) / 10;
 
   const holidays = [];
-  if (arb.monthIdx === 0 && arb.dayNum === 1) holidays.push("Larnach-Ghuntu (Zrození Lesního Boha)");
-  if (arb.monthIdx === 3 && arb.dayNum === 1) holidays.push("Elaren-Mael (Jarní rovnodennost)");
-  if (arb.monthIdx === 6 && arb.dayNum === 3) holidays.push("Nimae-Nairvael (Plodnost Lesní Bohyně)");
-  if (arb.monthIdx === 9 && arb.dayNum === 6) holidays.push("Elai-Tartar (Pravda života)");
-  if (arb.monthIdx === 12) holidays.push("Varda-Erech (Bezčasí)");
-  if (arb.monthIdx === 6 && moon.phaseKey === "full") holidays.push("Daevar-Vaelin-Eryvion (Noc extatického vidění)");
-  if (arb.monthIdx === 12 && moon.phaseKey === "new") holidays.push("Vzácný Den jednoty (Daevar-Linn-Zennah)!");
-  if (moon.isSoborianVarda) holidays.push("Soborian-Varda (Dny tvorů)");
+  if (arb.monthIdx === 0 && arb.dayNum === 1) holidays.push({ key: "ghuntu", label: "Larnach-Ghuntu (Zrození Lesního Boha)" });
+  if (arb.monthIdx === 3 && arb.dayNum === 1) holidays.push({ key: "mael", label: "Elaren-Mael (Jarní rovnodennost)" });
+  if (arb.monthIdx === 6 && arb.dayNum === 3) holidays.push({ key: "nairvael", label: "Nimae-Nairvael (Plodnost Lesní Bohyně)" });
+  if (arb.monthIdx === 9 && arb.dayNum === 6) holidays.push({ key: "tartar", label: "Elai-Tartar (Pravda života)" });
+  if (arb.monthIdx === 12) holidays.push({ key: "varda_erech", label: "Varda-Erech (Bezčasí)" });
+  if (arb.monthIdx === 6 && moon.phaseKey === "full") holidays.push({ key: "eryvion", label: "Daevar-Vaelin-Eryvion (Noc extatického vidění)" });
+  if (arb.monthIdx === 12 && moon.phaseKey === "new") holidays.push({ key: "zennah", label: "Daevar-Linn-Zennah (Den jednoty)!" });
+  if (moon.isSoborianVarda) holidays.push({ key: "soborian", label: "Soborian-Varda (Dny tvorů)" });
 
   const kyriavarNewMoonDay = checkKyriavarNewMoonInYear(arb.arbStartYear);
   const isoVarda = `${vardaDate.getFullYear()}-${String(vardaDate.getMonth()+1).padStart(2,"0")}-${String(vardaDate.getDate()).padStart(2,"0")}`;
-  if (localStorage.getItem("arbion_flower") === isoVarda) holidays.push("Vien-Taraen (První lesní květ)");
-  if (localStorage.getItem("arbion_leaf") === isoVarda) holidays.push("Larnach-Ébrin (Odchod Listí)");
+  if (localStorage.getItem("arbion_flower") === isoVarda) holidays.push({ key: "taraen", label: "Vien-Taraen (První lesní květ)" });
+  if (localStorage.getItem("arbion_leaf") === isoVarda) holidays.push({ key: "ebrin", label: "Larnach-Ébrin (Odchod Listí)" });
 
   return {
     dt, vardaDate, isBeforeDawn, sunToday, vardaStart, vardaEnd,
@@ -1122,7 +1414,6 @@ function renderOrloj(data) {
       </radialGradient>
     </defs>
 
-    <!-- Vnější mandorlová klenba (Cunnus Mundi) -->
     <path d="M 250 44 C 160 76, 102 214, 108 316 C 115 422, 190 490, 250 520 C 310 490, 385 422, 392 316 C 398 214, 340 76, 250 44 Z"
           fill="url(#outerFoldGlow)" stroke="rgba(212,166,86,0.62)" stroke-width="2.2"/>
     <path d="M 250 51 C 168 82, 113 216, 119 315 C 125 416, 195 482, 250 511 C 305 482, 375 416, 381 315 C 387 216, 332 82, 250 51 Z"
@@ -1132,11 +1423,9 @@ function renderOrloj(data) {
     <text x="250" y="23" text-anchor="middle" fill="#d4a656" font-size="10" letter-spacing="2.8">KYRIAVAR · LARNACH-GHUNTU (ZIMNÍ PRAH)</text>
     <text x="250" y="548" text-anchor="middle" fill="#98a396" font-size="10" letter-spacing="2.8">NIMAE-NAIRVAEL · LETNÍ SLUNOVRAT</text>
 
-    <!-- Tělo vnitřní Mandorly -->
     <path d="M 250 126.4 A 200 200 0 0 1 250 483.6 A 200 200 0 0 1 250 126.4 Z"
           fill="url(#vulvaGlow)" stroke="#d4a656" stroke-width="2" opacity="0.98"/>
 
-    <!-- Vnitřní vertikální štěrbina (Arith / Strom Života) & rovník rovnodenností -->
     <line x1="250" y1="126.4" x2="250" y2="483.6" stroke="rgba(212,166,86,0.38)" stroke-width="1.3" stroke-dasharray="3,4"/>
     <line x1="140" y1="305" x2="360" y2="305" stroke="rgba(212,166,86,0.22)" stroke-width="1"/>
   `;
@@ -1214,7 +1503,6 @@ function renderOrloj(data) {
     `;
   }
 
-  // Kosočtverec Locus Potentiae
   html += `
     <polygon points="250,222 304,305 250,388 196,305"
              fill="rgba(11,16,13,0.74)" stroke="#d4a656" stroke-width="1.4"/>
@@ -1223,7 +1511,6 @@ function renderOrloj(data) {
     <text x="250" y="362" text-anchor="middle" fill="#7ec28f" font-size="8.2" letter-spacing="1.4">NIMAE</text>
   `;
 
-  // Měsíc uprostřed (Daevar)
   const rMoon = 25;
   const mx = 250, my = 305;
   const e = data.moon.elong * DEG;
@@ -1238,7 +1525,6 @@ function renderOrloj(data) {
           fill="#e6e2d3" opacity="0.92"/>
   `;
 
-  // Horní uzel Kyriavaru
   const kyrActive = data.arb.monthIdx === 12;
   html += `
     <g style="cursor:pointer;" onclick="jumpToMonth(12)">
@@ -1250,7 +1536,6 @@ function renderOrloj(data) {
     <text x="250" y="64" text-anchor="middle" fill="${kyrActive ? '#ffe3a8' : '#d4a656'}" font-size="8.5" letter-spacing="1.5">VARDA-ERECH</text>
   `;
 
-  // Popisky cyklů
   html += `
     <text x="444" y="301" text-anchor="middle" fill="#7ec28f" font-size="9.5" letter-spacing="1">ELAREN-KYRIAN</text>
     <text x="444" y="314" text-anchor="middle" fill="#98a396" font-size="8.5">(Vzestup · Jaro)</text>
@@ -1262,7 +1547,123 @@ function renderOrloj(data) {
 }
 
 // =========================================================================
-// 6. SPRÁVA POLOHY, POČASÍ & POLE LESNÍ SÍLY
+// 6. KARTA OBDOBÍ & DOPORUČENÁ FLORA PRO AKTUÁLNÍ VEKTOR
+// =========================================================================
+function updatePeriodCard(data) {
+  document.getElementById("periodBadge").textContent = `${data.monthObj.rila} · ${data.isAscent ? "Vzestup" : "Sestup"}`;
+
+  const listEl = document.getElementById("activeRitualsList");
+  let html = "";
+
+  // 1) Pokud jsou dnes aktivní svátky / zvláštní dny, vypsat jejich praxi přednostně
+  data.holidays.forEach(h => {
+    const info = HOLIDAY_DETAILS[h.key];
+    if (info) {
+      html += `
+        <div class="ritual-item">
+          <div class="ritual-title">${info.title}</div>
+          <div class="ritual-body">${info.text}</div>
+        </div>
+      `;
+    }
+  });
+
+  // 2) Sezónní praxe aktivního měsíce (vždy zobrazená)
+  html += `
+    <div class="ritual-item" style="border-color: rgba(90, 143, 105, 0.45);">
+      <div class="ritual-title" style="color: var(--moss-bright);">${data.monthObj.practiceTitle}</div>
+      <div class="ritual-body">${data.monthObj.practiceText}</div>
+    </div>
+  `;
+  listEl.innerHTML = html;
+
+  // 3) Dlouhé cykly & fáze Měsíce v praxi
+  let c7Text = "";
+  if (data.cycles.year7 === 1) c7Text = "Rok 1/7 (Aeldir-Jad): nejjasnější proud, časté Mělké Průlomy s vizuálními vjemy.";
+  else if (data.cycles.year7 === 7) c7Text = "Rok 7/7 (Aeldir-Sim): nejhlubší proud Lesní Síly, vysoká šance Hlubokých Průlomů.";
+  else c7Text = `Rok ${data.cycles.year7}/7 (Larnach-${numToRila(data.cycles.year7)}): průběžné vrstvení mužského proudu cyklu.`;
+
+  let c91Note = data.cycles.year91 >= 89
+    ? ` Velký rok ${data.cycles.year91}/91 se blíží ke ztenčení hranice na konci cyklu.`
+    : "";
+
+  document.getElementById("periodCyclesNote").textContent =
+    `${c7Text} · 13letý cyklus Průvodců (Nimae-Jadskal): ${data.cycles.year13}/13.${c91Note} · Fáze Měsíce (${data.moon.phaseRila}): ${data.moon.phaseNote}`;
+}
+
+function updateVectorFlora(data, vectorState) {
+  const { terrain, isDay, rain, temp } = vectorState;
+  const trees = [];
+  const herbs = [];
+  let warn = "";
+
+  if (terrain === "wetland") {
+    trees.push({ n: "Vrba bílá", d: "hydromorfní vodič; u klidných tůní pro meditaci, v proudu pro práci s emocemi" });
+    trees.push({ n: "Olše & Bříza", d: "rychlý kanál na rozhraní vody a půdy, snadná očista" });
+    trees.push({ n: "Dub letní", d: "na suchých okrajích mokřadu jako stabilní kotva" });
+    herbs.push({ n: "Heřmánek pravý", d: "zklidňuje roztěkanost a šum v proměnlivém mokřadním poli" });
+    herbs.push({ n: "Třezalka tečkovaná", d: "chrání mysl před apatií a Falešnými Průvodci v mlze" });
+    herbs.push({ n: "Bez černý (signální)", d: "indikuje lokální informační šum a oslabenou bariéru" });
+  } else if (terrain === "ridge") {
+    trees.push({ n: "Borovice lesní", d: "dynamická, pryskyřičná vzestupná Síla (pro zkušenější)" });
+    trees.push({ n: "Dub zimní", d: "hluboké, odolné spojení na skalnatém podloží" });
+    trees.push({ n: "Modřín opadavý", d: "přechod mezi cykly obnovy a suššími polohami" });
+    herbs.push({ n: "Růže šípková", d: "ochranná hranice hřebene (Larnach v trnech, Nimae v květu)" });
+    herbs.push({ n: "Jalovec obecný", d: "očišťuje prostor kouřem od starých myšlenkových nánosů" });
+    herbs.push({ n: "Pelyněk pravý", d: "udržuje bdělost a vlastní integritu při dlouhém výstupu" });
+  } else if (!isDay) {
+    trees.push({ n: "Dub letní / zimní", d: "hlavní akumulátor pro noční sestupný proud do kořenů" });
+    trees.push({ n: "Jedle bělokorá", d: "stabilní hloubkový zdroj vnímání lesa jako celku" });
+    trees.push({ n: "Buk lesní", d: "vyrovnaný střední vodič při nočním klidu" });
+    herbs.push({ n: "Pelyněk pravý", d: "brání energetickému vyčerpání v náročném nočním terénu" });
+    herbs.push({ n: "Třezalka tečkovaná", d: "stabilizuje náladu a brání projekcím strachu ve tmě" });
+    herbs.push({ n: "Tis červený (opatrnost)", d: "izolátor a absorbér – jen pro vědomé zastínění pole" });
+  } else if (rain) {
+    trees.push({ n: "Vrba bílá", d: "okamžitá reakce na srážkový tok a staženou energii" });
+    trees.push({ n: "Buk lesní", d: "silné zemské proudění za deště (Siaravar-Lethet)" });
+    trees.push({ n: "Habr obecný", d: "usnadňuje přechod mezi hladinami Pole na rozhraní porostů" });
+    herbs.push({ n: "Jalovec obecný", d: "reset prostoru před rituálem ve vlhkém lese" });
+    herbs.push({ n: "Heřmánek pravý", d: "stabilizace vnímání při silném, ale neklidném toku" });
+  } else if (data.isAscent && temp >= 14) {
+    trees.push({ n: "Jasan ztepilý", d: "transformace nebeské Síly, přemosťuje zemi a oblohu" });
+    trees.push({ n: "Lípa srdčitá / velkolistá", d: "silný akumulátor středního proudu s květy a pylem" });
+    trees.push({ n: "Bříza & Osika", d: "nejrychlejší kanály pro krátkodobé prudké kontaktování" });
+    herbs.push({ n: "Jmelí z dubu", d: "katalyzátor s přímým přístupem k oběhové Síle hostitele" });
+    herbs.push({ n: "Kopřiva dvoudomá", d: "šleh k okamžitému restartu při stagnaci nebo apatii" });
+    herbs.push({ n: "Pelyněk pravý", d: "ostří vjem při vysoké intenzitě letního pole" });
+  } else {
+    trees.push({ n: "Dub letní", d: "stabilní akumulátor pro vyrovnanou práci bez přetížení" });
+    trees.push({ n: "Javor klen / mléč", d: "vstřícný a otevřený vodič pro klidné naladění" });
+    trees.push({ n: "Lípa srdčitá", d: "pomalé, hluboké a trpělivé proudění" });
+    herbs.push({ n: "Třezalka tečkovaná", d: "obrana proti chladné Ruptuře Sicce a Vnitřní Pustině" });
+    herbs.push({ n: "Heřmánek pravý", d: "harmonizuje mírné či proměnlivé proudění" });
+    herbs.push({ n: "Kopřiva dvoudomá", d: "prolomení netečnosti v energeticky utlumeném porostu" });
+  }
+
+  if (data.arithKana >= 80 || data.arb.monthIdx === 11 || data.arb.monthIdx === 12) {
+    warn = "Upozornění pro vysokou propustnost Pole: v místech s hojným výskytem černého bezu je bariéra přirozeně labilní (riziko Ducēs Falsi). Pro jasnost vjemu mějte po ruce třezalku či jalovec; rulík zlomocný do praxe nepatří (vede k odpojení do Vnitřní Pustiny).";
+  } else if (data.moon.phaseKey === "new" && data.arb.monthIdx === 4) {
+    warn = "Novoluní ve Vienavaru: podle rekonstrukce Etheiey je dnešní den mimořádně vhodný k vrytí a aktivaci nového dubového sigilu (Esil Golril).";
+  }
+
+  document.getElementById("vectorTreesList").innerHTML = trees
+    .map(t => `<li><strong>${t.n}:</strong> ${t.d}</li>`)
+    .join("");
+  document.getElementById("vectorHerbsList").innerHTML = herbs
+    .map(h => `<li><strong>${h.n}:</strong> ${h.d}</li>`)
+    .join("");
+
+  const warnEl = document.getElementById("vectorCaution");
+  if (warn) {
+    warnEl.textContent = warn;
+    warnEl.classList.remove("hidden");
+  } else {
+    warnEl.classList.add("hidden");
+  }
+}
+
+// =========================================================================
+// 7. SPRÁVA POLOHY, POČASÍ & POLE LESNÍ SÍLY
 // =========================================================================
 function saveLocationState() {
   try {
@@ -1447,10 +1848,10 @@ async function fetchWeather() {
   updateVectorOnly();
 }
 
-function updateVectorOnly() {
+function updateVectorOnly(existingData) {
   const terrain = document.getElementById("terrainSelect").value;
   const dt = getSelectedDateTime();
-  const data = computeFullState(dt);
+  const data = existingData || computeFullState(dt);
   const isDay = state.weather ? state.weather.is_day === 1 : (dt >= data.sunToday.sunrise && dt < data.sunToday.sunset);
   const rain = state.weather ? state.weather.precipitation > 0.1 : false;
   const temp = state.weather ? state.weather.temperature_2m : 12;
@@ -1481,10 +1882,12 @@ function updateVectorOnly() {
   document.getElementById("vectorArrow").style.transform = `rotate(${angle}deg)`;
   document.getElementById("vectorTitle").textContent = title;
   document.getElementById("vectorDesc").textContent = desc;
+
+  updateVectorFlora(data, { terrain, isDay, rain, temp });
 }
 
 // =========================================================================
-// 7. UI AKTUALIZACE & SERVICE WORKER
+// 8. UI AKTUALIZACE & SERVICE WORKER
 // =========================================================================
 function getSelectedDateTime() {
   const dStr = document.getElementById("gregDateInput").value;
@@ -1495,6 +1898,7 @@ function getSelectedDateTime() {
 }
 
 function fmtTime(date) {
+  if (!date) return "—";
   return date.toLocaleTimeString("cs-CZ", { hour: "2-digit", minute: "2-digit" });
 }
 
@@ -1514,8 +1918,14 @@ function updateAll() {
   document.getElementById("heroSymbolName").textContent = data.monthObj.symbolDesc;
   document.getElementById("heroMonthDesc").textContent = data.monthObj.desc;
 
+  const altDeg = data.moon.alt ? Math.round(data.moon.alt.topoAlt) : 0;
+  const altText = altDeg >= 0 ? `nad obzorem (+${altDeg}°)` : `pod obzorem (${altDeg}°)`;
+  const mRiseStr = data.moon.moonrise ? fmtTime(data.moon.moonrise) : "nenastává";
+  const mSetStr = data.moon.moonset ? fmtTime(data.moon.moonset) : "nenastává";
+
   document.getElementById("heroMoon").textContent = `${data.moon.phaseCz} (${Math.round(data.moon.illum * 100)} %)`;
-  document.getElementById("heroMoonSub").textContent = `${data.moon.phaseRila} · stáří ${data.moon.ageDays.toFixed(1)} dne`;
+  document.getElementById("heroMoonSub").textContent = `${data.moon.phaseRila} · stáří ${data.moon.ageDays.toFixed(1)} dne · ${altText}`;
+  document.getElementById("heroMoonTimes").textContent = `Východ ${mRiseStr} · Západ ${mSetStr}`;
 
   document.getElementById("margTree").textContent = data.monthObj.tree;
   document.getElementById("margTreeAttr").textContent = data.monthObj.treeAttr;
@@ -1523,7 +1933,7 @@ function updateAll() {
   document.getElementById("margAnimalAttr").textContent = data.monthObj.animalAttr;
 
   const badgesEl = document.getElementById("holidayBadges");
-  let bHtml = data.holidays.map(h => `<span class="pill holiday">${h}</span>`).join("");
+  let bHtml = data.holidays.map(h => `<span class="pill holiday">${h.label}</span>`).join("");
   if (data.kyriavarNewMoonDay) {
     bHtml += `<span class="pill badge-rare">Vzácný rok s novem v Kyriavaru (${data.kyriavarNewMoonDay}. 12.)!</span>`;
   }
@@ -1533,7 +1943,9 @@ function updateAll() {
   document.getElementById("convGregOut").textContent =
     `${data.vardaDate.toLocaleDateString("cs-CZ", { weekday: "long", day: "numeric", month: "long", year: "numeric" })}`;
   document.getElementById("convSunOut").textContent =
-    `Úsvit ${fmtTime(data.sunToday.sunrise)} · Západ ${fmtTime(data.sunToday.sunset)} · Ekl. délka Slunce ${data.sunLon.toFixed(1)}°`;
+    `Slunce: úsvit ${fmtTime(data.sunToday.sunrise)} · západ ${fmtTime(data.sunToday.sunset)} (${data.sunLon.toFixed(1)}°)`;
+  document.getElementById("convMoonOut").textContent =
+    `Měsíc: východ ${mRiseStr} · západ ${mSetStr}`;
 
   document.getElementById("convLongCycles").textContent =
     `Velký rok #${data.cycles.greatEpochNum}, rok ${data.cycles.year91}/91`;
@@ -1564,8 +1976,9 @@ function updateAll() {
   document.getElementById("phenoFlowerVal").textContent = localStorage.getItem("arbion_flower") || "Nezaznamenáno";
   document.getElementById("phenoLeafVal").textContent = localStorage.getItem("arbion_leaf") || "Nezaznamenáno";
 
+  updatePeriodCard(data);
   renderOrloj(data);
-  updateVectorOnly();
+  updateVectorOnly(data);
 }
 
 function switchTab(which) {
@@ -1615,7 +2028,6 @@ if ("serviceWorker" in navigator) {
 }
 
 (function init() {
-  // 1. Naplnění seznamu měsíců Arbionu
   const sel = document.getElementById("arbMonthSelect");
   MONTHS.forEach((m, idx) => {
     const opt = document.createElement("option");
@@ -1624,7 +2036,6 @@ if ("serviceWorker" in navigator) {
     sel.appendChild(opt);
   });
 
-  // 2. Naplnění výběru lokalit a měst
   const placeSel = document.getElementById("presetPlaceSelect");
   const placeholderOpt = document.createElement("option");
   placeholderOpt.value = "";
@@ -1653,7 +2064,6 @@ if ("serviceWorker" in navigator) {
     setLocation(chosen.lat, chosen.lon, chosen.name, { terrain: chosen.defaultTerrain });
   });
 
-  // 3. Posluchače pro hledání a souřadnice
   document.getElementById("citySearchInput").addEventListener("keydown", (e) => {
     if (e.key === "Enter") {
       e.preventDefault();
@@ -1682,7 +2092,6 @@ if ("serviceWorker" in navigator) {
   document.getElementById("gregDateInput").addEventListener("change", updateAll);
   document.getElementById("gregTimeInput").addEventListener("change", updateAll);
 
-  // 4. Obnovení uložené polohy (nebo úvodní Březnice při prvním spuštění)
   const savedLoc = loadLocationState();
   const startLoc = savedLoc || INITIAL_LOCATION;
 
