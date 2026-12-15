@@ -1,4 +1,4 @@
-const CACHE_NAME = "dael-nalun-v1";
+const CACHE_NAME = "dael-nalun-v2";
 const ASSETS = [
   "./",
   "./index.html",
