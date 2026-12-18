@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#0e1410" />
+  <meta name="theme-color" id="metaThemeColor" content="#0e1410" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <link rel="manifest" href="./manifest.webmanifest" />
@@ -26,6 +26,21 @@
       --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
     }
 
+    body.theme-organic {
+      --bg: #0c0608;
+      --bg-card: #150b0f;
+      --bg-card-2: #1d1015;
+      --border: #42232d;
+      --text: #f1e3de;
+      --muted: #b09198;
+      --gold: #df9c76;
+      --gold-soft: rgba(223, 156, 118, 0.16);
+      --moss: #9c3b4c;
+      --moss-bright: #e0828f;
+      --water: #8ca5b5;
+      background: radial-gradient(circle at 50% 0%, #261017 0%, var(--bg) 68%);
+    }
+
     * { box-sizing: border-box; }
     body {
       margin: 0;
@@ -35,6 +50,7 @@
       font-family: var(--font-sans);
       line-height: 1.5;
       min-height: 100vh;
+      transition: background 0.25s ease, color 0.2s ease;
     }
 
     header {
@@ -46,6 +62,44 @@
       position: sticky;
       top: 0;
       z-index: 20;
+    }
+    body.theme-organic header {
+      background: rgba(12, 6, 8, 0.86);
+    }
+
+    .header-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      position: relative;
+    }
+
+    .theme-toggle {
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 32px;
+      height: 32px;
+      padding: 0;
+      border-radius: 50%;
+      background: transparent;
+      border: 1px solid rgba(212, 166, 86, 0.22);
+      color: var(--gold);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0.48;
+      cursor: pointer;
+      transition: opacity 0.2s, border-color 0.2s, background 0.2s, transform 0.2s;
+    }
+    .theme-toggle:hover {
+      opacity: 1;
+      background: var(--gold-soft);
+      border-color: var(--gold);
+    }
+    body.theme-organic .theme-toggle {
+      opacity: 0.82;
+      border-color: rgba(224, 130, 143, 0.48);
+      background: rgba(156, 59, 76, 0.16);
     }
 
     h1 {
@@ -90,6 +144,10 @@
       padding: 16px;
       box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
     }
+    body.theme-organic .card {
+      border-radius: 16px;
+      box-shadow: 0 12px 34px rgba(0, 0, 0, 0.45);
+    }
 
     .card h2 {
       margin: 0 0 12px;
@@ -102,6 +160,9 @@
       gap: 8px;
       border-bottom: 1px solid rgba(42, 58, 46, 0.6);
       padding-bottom: 8px;
+    }
+    body.theme-organic .card h2 {
+      border-bottom-color: rgba(66, 35, 45, 0.7);
     }
 
     .badge {
@@ -118,11 +179,19 @@
       text-overflow: ellipsis;
       max-width: 52%;
     }
+    body.theme-organic .badge {
+      border-color: rgba(223, 156, 118, 0.38);
+    }
 
     .badge-rare {
       background: rgba(126, 194, 143, 0.18);
       color: var(--moss-bright);
       border-color: rgba(126, 194, 143, 0.45);
+    }
+    body.theme-organic .badge-rare {
+      background: rgba(224, 130, 143, 0.18);
+      color: #f3b5bd;
+      border-color: rgba(224, 130, 143, 0.45);
     }
 
     .orloj-wrap {
@@ -133,7 +202,7 @@
 
     svg#daelNalun {
       width: 100%;
-      max-width: 410px;
+      max-width: 416px;
       height: auto;
       display: block;
       user-select: none;
@@ -144,7 +213,7 @@
       transition: opacity 0.2s, stroke-width 0.2s;
     }
     .month-arc:hover {
-      opacity: 0.95;
+      opacity: 0.96;
       stroke-width: 17;
     }
 
@@ -185,6 +254,10 @@
       border-radius: 10px;
       padding: 10px 12px;
     }
+    body.theme-organic .stat-box {
+      border-color: rgba(66, 35, 45, 0.78);
+      border-radius: 12px;
+    }
     .stat-label {
       font-size: 0.72rem;
       text-transform: uppercase;
@@ -200,6 +273,13 @@
       font-size: 0.78rem;
       color: var(--muted);
       margin-top: 2px;
+    }
+    .moon-times {
+      color: #cbe6d2;
+      margin-top: 4px;
+    }
+    body.theme-organic .moon-times {
+      color: #f3cfd4;
     }
 
     .symbol-preview-row {
@@ -219,6 +299,11 @@
       align-items: center;
       justify-content: center;
     }
+    body.theme-organic .symbol-preview-icon {
+      border-radius: 10px;
+      border-color: rgba(223, 156, 118, 0.35);
+      background: rgba(12, 6, 8, 0.75);
+    }
 
     label {
       display: block;
@@ -237,10 +322,18 @@
       padding: 8px 10px;
       width: 100%;
     }
+    body.theme-organic input,
+    body.theme-organic select,
+    body.theme-organic button {
+      background: #10080b;
+    }
 
     input[type="range"] {
       padding: 0;
       accent-color: var(--gold);
+    }
+    body.theme-organic input[type="range"] {
+      accent-color: var(--moss-bright);
     }
 
     button {
@@ -254,6 +347,15 @@
       background: #23362b;
       border-color: var(--gold);
     }
+    body.theme-organic button {
+      background: #251319;
+      border-color: #542d3a;
+    }
+    body.theme-organic button:hover {
+      background: #331a23;
+      border-color: var(--gold);
+    }
+
     button.primary {
       background: linear-gradient(135deg, #735723, #4c3b19);
       border-color: var(--gold);
@@ -261,6 +363,13 @@
     }
     button.primary:hover {
       background: linear-gradient(135deg, #8b692b, #5e481e);
+    }
+    body.theme-organic button.primary {
+      background: linear-gradient(135deg, #873748, #57212d);
+      color: #fff2eb;
+    }
+    body.theme-organic button.primary:hover {
+      background: linear-gradient(135deg, #a14357, #6e2938);
     }
 
     .btn-row {
@@ -312,6 +421,12 @@
       background: #1b2820;
       border-color: var(--gold);
     }
+    body.theme-organic .city-result-btn {
+      background: #140a0e;
+    }
+    body.theme-organic .city-result-btn:hover {
+      background: #241319;
+    }
     .city-result-meta {
       font-size: 0.76rem;
       color: var(--muted);
@@ -346,6 +461,15 @@
       border-color: rgba(212, 166, 86, 0.4);
       color: var(--gold);
     }
+    body.theme-organic .tab-btn {
+      background: transparent;
+      border-color: transparent;
+    }
+    body.theme-organic .tab-btn.active {
+      background: var(--gold-soft);
+      border-color: rgba(223, 156, 118, 0.42);
+      color: var(--gold);
+    }
 
     .arith-score {
       display: flex;
@@ -356,6 +480,10 @@
       border-radius: 12px;
       padding: 12px 16px;
       margin-bottom: 12px;
+    }
+    body.theme-organic .arith-score {
+      background: linear-gradient(135deg, rgba(168, 63, 81, 0.22), rgba(223, 156, 118, 0.14));
+      border-color: rgba(223, 156, 118, 0.45);
     }
     .arith-num {
       font-family: var(--font-serif);
@@ -378,10 +506,20 @@
       border: 1px solid rgba(90, 143, 105, 0.35);
       color: #cbe6d2;
     }
+    body.theme-organic .pill {
+      background: rgba(156, 59, 76, 0.18);
+      border-color: rgba(224, 130, 143, 0.35);
+      color: #f3cfd4;
+    }
     .pill.holiday {
       background: rgba(212, 166, 86, 0.16);
       border-color: rgba(212, 166, 86, 0.45);
       color: #ffe3a8;
+    }
+    body.theme-organic .pill.holiday {
+      background: rgba(223, 156, 118, 0.16);
+      border-color: rgba(223, 156, 118, 0.45);
+      color: #ffe3d1;
     }
 
     .vector-box {
@@ -398,11 +536,15 @@
       height: 56px;
       border-radius: 50%;
       border: 1px solid var(--gold);
+      color: var(--gold);
       display: flex;
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
       background: radial-gradient(circle, rgba(212,166,86,0.15), transparent);
+    }
+    body.theme-organic .vector-arrow-wrap {
+      background: radial-gradient(circle, rgba(224, 130, 143, 0.2), transparent);
     }
 
     .flora-grid {
@@ -437,6 +579,11 @@
       font-size: 0.79rem;
       color: #e6d7b6;
     }
+    body.theme-organic .flora-warn {
+      background: rgba(223, 156, 118, 0.1);
+      border-color: rgba(223, 156, 118, 0.32);
+      color: #f3d7c8;
+    }
 
     .ritual-item {
       padding: 9px 11px;
@@ -445,12 +592,25 @@
       border: 1px solid rgba(212, 166, 86, 0.35);
       margin-bottom: 8px;
     }
+    body.theme-organic .ritual-item {
+      border-radius: 10px;
+      border-color: rgba(223, 156, 118, 0.35);
+    }
+    .ritual-item.seasonal {
+      border-color: rgba(90, 143, 105, 0.45);
+    }
+    body.theme-organic .ritual-item.seasonal {
+      border-color: rgba(224, 130, 143, 0.45);
+    }
     .ritual-item:last-child { margin-bottom: 0; }
     .ritual-title {
       font-family: var(--font-serif);
       font-size: 0.94rem;
       color: var(--gold);
       font-weight: 600;
+    }
+    .ritual-item.seasonal .ritual-title {
+      color: var(--moss-bright);
     }
     .ritual-body {
       font-size: 0.82rem;
@@ -469,14 +629,22 @@
 </head>
 <body>
 <header>
-  <h1>Dael-Nalun</h1>
-  <div class="subtitle" id="headerSubtitle">—</div>
+  <div class="header-inner">
+    <h1>Dael-Nalun</h1>
+    <div class="subtitle" id="headerSubtitle">—</div>
+    <button type="button" class="theme-toggle" id="themeToggleBtn" onclick="toggleTheme()" aria-label="Přepnout vizuální režim" title="Přepnout vizuální podobu (Lesní / Organická)">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+        <path d="M12 2.5 C7.5 6.8 6.5 17.2 12 21.5 C17.5 17.2 16.5 6.8 12 2.5 Z"/>
+        <line x1="12" y1="6" x2="12" y2="18" stroke-width="1.3"/>
+      </svg>
+    </button>
+  </div>
 </header>
 
 <main class="container">
-  <!-- LEVÝ SLOUPEC: MANDORLOVÝ ORLOJ -->
+  <!-- LEVÝ SLOUPEC: ORLOJ -->
   <section class="orloj-column card orloj-wrap">
-    <svg id="daelNalun" viewBox="0 0 500 570" aria-label="Arbionský orloj Dael-Nalun"></svg>
+    <svg id="daelNalun" viewBox="-22 0 544 570" aria-label="Arbionský orloj Dael-Nalun"></svg>
 
     <div class="arbion-hero">
       <div id="holidayBadges" class="pill-list" style="justify-content:center; margin-bottom:6px;"></div>
@@ -502,7 +670,7 @@
         <div class="stat-label">Měsíc (Daevar)</div>
         <div class="stat-val" id="heroMoon">—</div>
         <div class="stat-sub" id="heroMoonSub">—</div>
-        <div class="stat-sub" id="heroMoonTimes" style="color:#cbe6d2; margin-top:4px;">—</div>
+        <div class="stat-sub moon-times" id="heroMoonTimes">—</div>
       </div>
     </div>
   </section>
@@ -652,8 +820,8 @@
       <div class="vector-box">
         <div class="vector-arrow-wrap">
           <svg id="vectorArrow" width="34" height="34" viewBox="0 0 34 34">
-            <line x1="17" y1="28" x2="17" y2="6" stroke="#d4a656" stroke-width="2.5" stroke-linecap="round"/>
-            <polyline points="10,13 17,6 24,13" fill="none" stroke="#d4a656" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <line x1="17" y1="28" x2="17" y2="6" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+            <polyline points="10,13 17,6 24,13" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
           </svg>
         </div>
         <div>
@@ -956,11 +1124,13 @@ const PRESET_PLACES = [
 const EPOCH_YEAR = 1612;
 const INITIAL_LOCATION = { lat: 49.5576, lon: 13.9506, name: "Březnice", terrain: "forest" };
 const LOC_STORAGE_KEY = "arbion_location_v1";
+const THEME_STORAGE_KEY = "arbion_theme_v1";
 
 let state = {
   lat: INITIAL_LOCATION.lat,
   lon: INITIAL_LOCATION.lon,
   locationName: INITIAL_LOCATION.name,
+  theme: "forest",
   weather: null
 };
 
@@ -972,8 +1142,28 @@ function normStr(str) {
     .trim();
 }
 
+function applyTheme(themeName, rerender = false) {
+  state.theme = themeName === "organic" ? "organic" : "forest";
+  document.body.classList.toggle("theme-organic", state.theme === "organic");
+  const meta = document.getElementById("metaThemeColor");
+  if (meta) meta.setAttribute("content", state.theme === "organic" ? "#10080b" : "#0e1410");
+  const btn = document.getElementById("themeToggleBtn");
+  if (btn) {
+    btn.setAttribute("aria-pressed", state.theme === "organic" ? "true" : "false");
+    btn.title = state.theme === "organic"
+      ? "Přepnout na základní lesní podobu"
+      : "Přepnout na organickou podobu";
+  }
+  try { localStorage.setItem(THEME_STORAGE_KEY, state.theme); } catch (_) {}
+  if (rerender) updateAll();
+}
+
+function toggleTheme() {
+  applyTheme(state.theme === "organic" ? "forest" : "organic", true);
+}
+
 // =========================================================================
-// 2. ČISTĚ OFFLINE ASTRONOMIE (SLUNCE, MĚSÍC + VÝCHOD/ZÁPAD, PLANETY)
+// 2. ČISTĚ OFFLINE ASTRONOMIE
 // =========================================================================
 const DEG = Math.PI / 180;
 const RAD = 180 / Math.PI;
@@ -1330,10 +1520,16 @@ function computeFullState(dt) {
 }
 
 // =========================================================================
-// 5. GRAFICKÉ SYMBOLY & MANDORLA (CUNNUS MUNDI)
+// 5. GRAFICKÉ SYMBOLY & ORLOJ (LESNÍ I ORGANICKÁ VERZE)
 // =========================================================================
 function getMonthGlyphInner(idx) {
-  const col = "#e6e2d3";
+  const org = state.theme === "organic";
+  const col = org ? "#f2dfd9" : "#e6e2d3";
+  const accent = org ? "#df9c76" : "#d4a656";
+  const water = org ? "#8ca5b5" : "#5e97a8";
+  const fog = org ? "#d9a6ad" : "#98a396";
+  const kyr = org ? "#fff0e6" : "#d4a656";
+
   switch (idx) {
     case 0: return `<g stroke="${col}" fill="none" stroke-width="1.35">
       <line x1="0" y1="2" x2="0" y2="-6"/><path d="M0,-3 L-4,-6 M0,-3 L4,-6"/><path d="M0,2 C-4,5 -5,8 -7,9 M0,2 C4,5 5,8 7,9 M0,2 L0,10"/>
@@ -1345,15 +1541,15 @@ function getMonthGlyphInner(idx) {
       <line x1="-6" y1="6" x2="6" y2="6"/><path d="M0,6 L0,-2 C0,-6 4,-7 5,-4 C3,-3 1,-2 0,-2"/>
     </g>`;
     case 3: return `<g stroke="${col}" fill="none" stroke-width="1.35">
-      <line x1="-4" y1="-6" x2="-4" y2="7"/><line x1="4" y1="-6" x2="4" y2="7"/><line x1="-6" y1="-5" x2="6" y2="5" stroke="#d4a656"/>
+      <line x1="-4" y1="-6" x2="-4" y2="7"/><line x1="4" y1="-6" x2="4" y2="7"/><line x1="-6" y1="-5" x2="6" y2="5" stroke="${accent}"/>
     </g>`;
     case 4: return `<g stroke="${col}" fill="none" stroke-width="1.35">
       <line x1="0" y1="7" x2="0" y2="-1"/><circle cx="0" cy="-4" r="3.5"/><circle cx="-4" cy="-2" r="2"/><circle cx="4" cy="-2" r="2"/>
     </g>`;
     case 5: return `<g stroke="${col}" fill="none" stroke-width="1.35">
-      <circle cx="0" cy="-4" r="3" fill="#d4a656" stroke="none"/><path d="M-7,6 Q-3,1 0,5 Q3,1 7,6"/>
+      <circle cx="0" cy="-4" r="3" fill="${accent}" stroke="none"/><path d="M-7,6 Q-3,1 0,5 Q3,1 7,6"/>
     </g>`;
-    case 6: return `<g stroke="#d4a656" fill="none" stroke-width="1.35">
+    case 6: return `<g stroke="${accent}" fill="none" stroke-width="1.35">
       <line x1="0" y1="8" x2="0" y2="-4"/><path d="M-5,-7 C-4,-3 -2,-2 0,-2 C2,-2 4,-3 5,-7 M-3,-5 L-5,-3 M3,-5 L5,-3"/>
     </g>`;
     case 7: return `<g stroke="${col}" fill="none" stroke-width="1.35">
@@ -1362,16 +1558,16 @@ function getMonthGlyphInner(idx) {
     case 8: return `<g stroke="${col}" fill="none" stroke-width="1.35">
       <path d="M-4,4 C-4,-2 0,-6 5,-5 C5,0 1,4 -4,4 Z"/><line x1="-5" y1="5" x2="2" y2="-2"/>
     </g>`;
-    case 9: return `<g stroke="#5e97a8" fill="none" stroke-width="1.35">
+    case 9: return `<g stroke="${water}" fill="none" stroke-width="1.35">
       <line x1="-4" y1="-5" x2="-6" y2="1"/><line x1="0" y1="-6" x2="-2" y2="2"/><line x1="4" y1="-5" x2="2" y2="1"/><path d="M-6,6 L6,6" stroke="${col}"/>
     </g>`;
     case 10: return `<g stroke="${col}" fill="none" stroke-width="1.35">
       <path d="M-3,-2 C2,-5 5,-2 2,3 C-1,5 -4,2 -3,-2 Z"/><path d="M-3,-5 C-1,-3 0,-4 1,-6" stroke-dasharray="1.5,1.5"/>
     </g>`;
     case 11: return `<g stroke="${col}" fill="none" stroke-width="1.35">
-      <line x1="-5" y1="-6" x2="-5" y2="6"/><line x1="5" y1="-6" x2="5" y2="6"/><path d="M-7,0 Q0,-3 7,0 M-7,3 Q0,6 7,3" stroke="#98a396"/>
+      <line x1="-5" y1="-6" x2="-5" y2="6"/><line x1="5" y1="-6" x2="5" y2="6"/><path d="M-7,0 Q0,-3 7,0 M-7,3 Q0,6 7,3" stroke="${fog}"/>
     </g>`;
-    case 12: return `<g stroke="#d4a656" fill="none" stroke-width="1.45">
+    case 12: return `<g stroke="${kyr}" fill="none" stroke-width="1.45">
       <path d="M0,0 C2,0 2,2.5 0,2.5 C-3,2.5 -3,-2.5 0,-2.5 C4.5,-2.5 4.5,5 0,5 C-5.5,5 -5.5,-5 0,-5"/>
     </g>`;
   }
@@ -1379,15 +1575,27 @@ function getMonthGlyphInner(idx) {
 }
 
 function getMonthGlyph(idx, cx, cy, clickable = true) {
+  const org = state.theme === "organic";
+  const fill = org ? "rgba(26,10,16,0.68)" : "rgba(11,16,13,0.6)";
+  const stroke = org ? "rgba(223,156,118,0.34)" : "rgba(42,58,46,0.65)";
+  const r = org ? 13.5 : 13;
   const clickAttr = clickable ? `style="cursor:pointer;" onclick="jumpToMonth(${idx})"` : "";
   return `<g transform="translate(${cx},${cy})" ${clickAttr}>
-    <circle r="13" fill="rgba(11,16,13,0.6)" stroke="rgba(42,58,46,0.65)" stroke-width="0.9"/>
+    <circle r="${r}" fill="${fill}" stroke="${stroke}" stroke-width="0.9"/>
     <title>${idx + 1}. ${MONTHS[idx].rila}: ${MONTHS[idx].symbolDesc}</title>
     ${getMonthGlyphInner(idx)}
   </g>`;
 }
 
 function renderOrloj(data) {
+  if (state.theme === "organic") {
+    renderOrlojOrganic(data);
+  } else {
+    renderOrlojForest(data);
+  }
+}
+
+function renderOrlojForest(data) {
   const svg = document.getElementById("daelNalun");
   const R = 200, cy = 305;
   const cxRightArcCircle = 160;
@@ -1536,10 +1744,245 @@ function renderOrloj(data) {
   `;
 
   html += `
-    <text x="444" y="301" text-anchor="middle" fill="#7ec28f" font-size="9.5" letter-spacing="1">ELAREN-KYRIAN</text>
-    <text x="444" y="314" text-anchor="middle" fill="#98a396" font-size="8.5">(Vzestup · Jaro)</text>
-    <text x="56" y="301" text-anchor="middle" fill="#d4a656" font-size="9.5" letter-spacing="1">LETHET-KYRIAN</text>
-    <text x="56" y="314" text-anchor="middle" fill="#98a396" font-size="8.5">(Sestup · Podzim)</text>
+    <text x="454" y="301" text-anchor="middle" fill="#7ec28f" font-size="9.5" letter-spacing="1">ELAREN-KYRIAN</text>
+    <text x="454" y="314" text-anchor="middle" fill="#98a396" font-size="8.5">(Vzestup · Jaro)</text>
+    <text x="46" y="301" text-anchor="middle" fill="#d4a656" font-size="9.5" letter-spacing="1">LETHET-KYRIAN</text>
+    <text x="46" y="314" text-anchor="middle" fill="#98a396" font-size="8.5">(Sestup · Podzim)</text>
+  `;
+
+  svg.innerHTML = html;
+}
+
+function renderOrlojOrganic(data) {
+  const svg = document.getElementById("daelNalun");
+  const R = 200, cy = 305;
+  const cxRightArcCircle = 160;
+  const cxLeftArcCircle = 340;
+  const rMin = -63.25 * DEG, rMax = 63.25 * DEG;
+  const lMin = 116.75 * DEG, lMax = 243.25 * DEG;
+
+  let cleftRays = "";
+  for (let i = -8; i <= 8; i++) {
+    const ry = 305 + i * 19;
+    const halfSpan = 62 - Math.abs(i) * 5.2;
+    if (halfSpan > 12) {
+      cleftRays += `<path d="M ${250 - halfSpan} ${ry} Q 250 ${ry + (i >= 0 ? 4 : -4)} ${250 + halfSpan} ${ry}" fill="none" stroke="rgba(224,130,143,0.14)" stroke-width="0.85"/>`;
+    }
+  }
+
+  let html = `
+    <defs>
+      <radialGradient id="monsOuter" cx="50%" cy="44%" r="58%">
+        <stop offset="0%" stop-color="#4e1e29"/>
+        <stop offset="55%" stop-color="#35131c"/>
+        <stop offset="85%" stop-color="#210b11"/>
+        <stop offset="100%" stop-color="#0e0608"/>
+      </radialGradient>
+
+      <linearGradient id="labiaMajorLeft" x1="0%" y1="30%" x2="100%" y2="50%">
+        <stop offset="0%" stop-color="#240c12"/>
+        <stop offset="45%" stop-color="#692634"/>
+        <stop offset="85%" stop-color="#963d4d"/>
+        <stop offset="100%" stop-color="#531d28"/>
+      </linearGradient>
+
+      <linearGradient id="labiaMajorRight" x1="100%" y1="30%" x2="0%" y2="50%">
+        <stop offset="0%" stop-color="#240c12"/>
+        <stop offset="45%" stop-color="#692634"/>
+        <stop offset="85%" stop-color="#963d4d"/>
+        <stop offset="100%" stop-color="#531d28"/>
+      </linearGradient>
+
+      <radialGradient id="innerMucosa" cx="50%" cy="45%" r="56%">
+        <stop offset="0%" stop-color="#300c14"/>
+        <stop offset="48%" stop-color="#752837"/>
+        <stop offset="82%" stop-color="#ad4959"/>
+        <stop offset="100%" stop-color="#5c1e2a"/>
+      </radialGradient>
+
+      <radialGradient id="cleftDepth" cx="50%" cy="50%" r="54%">
+        <stop offset="0%" stop-color="#050203"/>
+        <stop offset="65%" stop-color="#17060a"/>
+        <stop offset="100%" stop-color="#4f1924"/>
+      </radialGradient>
+
+      <radialGradient id="hoodGrad" cx="50%" cy="35%" r="65%">
+        <stop offset="0%" stop-color="#c96b75"/>
+        <stop offset="60%" stop-color="#7d2c3a"/>
+        <stop offset="100%" stop-color="#361119"/>
+      </radialGradient>
+
+      <radialGradient id="clitPearl" cx="42%" cy="36%" r="58%">
+        <stop offset="0%" stop-color="#fff4ec"/>
+        <stop offset="35%" stop-color="#eeb19c"/>
+        <stop offset="72%" stop-color="#b84a5b"/>
+        <stop offset="100%" stop-color="#611e2b"/>
+      </radialGradient>
+
+      <filter id="softOrganGlow" x="-20%" y="-20%" width="140%" height="140%">
+        <feGaussianBlur stdDeviation="5" result="blur"/>
+        <feMerge>
+          <feMergeNode in="blur"/>
+          <feMergeNode in="SourceGraphic"/>
+        </feMerge>
+      </filter>
+    </defs>
+
+    <text x="250" y="21" text-anchor="middle" fill="#df9c76" font-size="9.5" letter-spacing="2.6">KYRIAVAR · LARNACH-GHUNTU</text>
+    <text x="250" y="553" text-anchor="middle" fill="#b09198" font-size="9.5" letter-spacing="2.6">NIMAE-NAIRVAEL · LETNÍ SLUNOVRAT</text>
+
+    <path d="M 250 34 C 155 40, 74 148, 74 282 C 74 405, 162 496, 250 536 C 338 496, 426 405, 426 282 C 426 148, 345 40, 250 34 Z"
+          fill="url(#monsOuter)" stroke="rgba(223,156,118,0.28)" stroke-width="1.2"/>
+
+    <path d="M 250 42 C 175 46, 86 145, 86 278 C 86 392, 166 478, 250 526 C 212 480, 146 404, 144 305 C 142 206, 198 92, 250 68 Z"
+          fill="url(#labiaMajorLeft)" opacity="0.92"/>
+    <path d="M 250 42 C 325 46, 414 145, 414 278 C 414 392, 334 478, 250 526 C 288 480, 354 404, 356 305 C 358 206, 302 92, 250 68 Z"
+          fill="url(#labiaMajorRight)" opacity="0.92"/>
+
+    <path d="M 250 42 C 170 48, 86 148, 86 278 C 86 392, 166 478, 250 526 C 334 478, 414 392, 414 278 C 414 148, 330 48, 250 42 Z"
+          fill="none" stroke="rgba(223,156,118,0.45)" stroke-width="1.6"/>
+    <path d="M 250 50 C 178 58, 96 154, 96 278 C 96 386, 172 470, 250 516 C 328 470, 404 386, 404 278 C 404 154, 322 58, 250 50 Z"
+          fill="none" stroke="rgba(224,130,143,0.22)" stroke-width="1"/>
+
+    <path d="M 250 72 C 194 98, 134 205, 136 305 C 138 402, 198 468, 250 498 C 302 468, 362 402, 364 305 C 366 205, 306 98, 250 72 Z"
+          fill="url(#innerMucosa)" stroke="rgba(224,130,143,0.52)" stroke-width="1.3"/>
+
+    <path d="M 226 112 C 195 148, 166 198, 152 246 C 142 278, 148 312, 150 338 C 154 378, 174 422, 206 458 C 224 478, 238 492, 250 500"
+          fill="none" stroke="#d97683" stroke-width="3.2" stroke-linecap="round" opacity="0.72"/>
+    <path d="M 274 112 C 305 148, 334 198, 348 246 C 358 278, 352 312, 350 338 C 346 378, 326 422, 294 458 C 276 478, 262 492, 250 500"
+          fill="none" stroke="#d97683" stroke-width="3.2" stroke-linecap="round" opacity="0.72"/>
+
+    ${cleftRays}
+
+    <path d="M 250 118
+             C 242 152, 236 184, 224 214
+             C 202 256, 184 282, 184 308
+             C 184 342, 206 376, 226 410
+             C 238 432, 246 462, 250 492
+             C 254 462, 262 432, 274 410
+             C 294 376, 316 342, 316 308
+             C 316 282, 298 256, 276 214
+             C 264 184, 258 152, 250 118 Z"
+          fill="url(#cleftDepth)" stroke="rgba(223,156,118,0.5)" stroke-width="1.35"/>
+
+    <path d="M 232 232 C 216 266, 206 288, 206 308 C 206 332, 220 358, 236 388"
+          fill="none" stroke="rgba(224,130,143,0.28)" stroke-width="1"/>
+    <path d="M 268 232 C 284 266, 294 288, 294 308 C 294 332, 280 358, 264 388"
+          fill="none" stroke="rgba(224,130,143,0.28)" stroke-width="1"/>
+  `;
+
+  for (let i = 0; i < 12; i++) {
+    const isRight = i < 6;
+    const step = isRight ? i : (i - 6);
+    const t0 = step / 6;
+    const t1 = (step + 1) / 6;
+
+    let x1, y1, x2, y2, gx, gy, tx, ty;
+    const rBand = R;
+    const rGlyph = R + 29;
+    const rText = R - 20;
+
+    if (isRight) {
+      const ang0 = rMin + t0 * (rMax - rMin);
+      const ang1 = rMin + t1 * (rMax - rMin);
+      const angMid = (ang0 + ang1) / 2;
+      x1 = cxRightArcCircle + rBand * Math.cos(ang0);
+      y1 = cy + rBand * Math.sin(ang0);
+      x2 = cxRightArcCircle + rBand * Math.cos(ang1);
+      y2 = cy + rBand * Math.sin(ang1);
+      gx = cxRightArcCircle + rGlyph * Math.cos(angMid);
+      gy = cy + rGlyph * Math.sin(angMid);
+      tx = cxRightArcCircle + rText * Math.cos(angMid);
+      ty = cy + rText * Math.sin(angMid);
+    } else {
+      const ang0 = lMin + t0 * (lMax - lMin);
+      const ang1 = lMin + t1 * (lMax - lMin);
+      const angMid = (ang0 + ang1) / 2;
+      x1 = cxLeftArcCircle + rBand * Math.cos(ang0);
+      y1 = cy + rBand * Math.sin(ang0);
+      x2 = cxLeftArcCircle + rBand * Math.cos(ang1);
+      y2 = cy + rBand * Math.sin(ang1);
+      gx = cxLeftArcCircle + rGlyph * Math.cos(angMid);
+      gy = cy + rGlyph * Math.sin(angMid);
+      tx = cxLeftArcCircle + rText * Math.cos(angMid);
+      ty = cy + rText * Math.sin(angMid);
+    }
+
+    const active = data.arb.monthIdx === i;
+    const strokeCol = active ? "#f0b492" : (isRight ? "#b85a68" : "#873847");
+    const strokeW = active ? 13 : 8.5;
+
+    html += `
+      <path class="month-arc" d="M ${x1.toFixed(1)} ${y1.toFixed(1)} A ${rBand} ${rBand} 0 0 1 ${x2.toFixed(1)} ${y2.toFixed(1)}"
+            fill="none" stroke="${strokeCol}" stroke-width="${strokeW}" opacity="${active ? 0.98 : 0.65}"
+            onclick="jumpToMonth(${i})">
+        <title>${i + 1}. ${MONTHS[i].rila} (${MONTHS[i].cz})</title>
+      </path>
+      ${getMonthGlyph(i, gx.toFixed(1), gy.toFixed(1), true)}
+      <text x="${tx.toFixed(1)}" y="${(ty + 3).toFixed(1)}" text-anchor="middle" font-size="8.4"
+            fill="${active ? '#ffe8dc' : '#caa6ad'}" font-weight="${active ? 'bold' : 'normal'}"
+            style="pointer-events:none;">${MONTHS[i].rila.slice(0, 4).toUpperCase()}</text>
+    `;
+  }
+
+  if (data.arb.monthIdx < 12) {
+    const i = data.arb.monthIdx;
+    const frac = (data.arb.dayNum - 0.5) / data.arb.monthLength;
+    let sx, sy;
+    if (i < 6) {
+      const ang = rMin + ((i + frac) / 6) * (rMax - rMin);
+      sx = cxRightArcCircle + R * Math.cos(ang);
+      sy = cy + R * Math.sin(ang);
+    } else {
+      const ang = lMin + ((i - 6 + frac) / 6) * (lMax - lMin);
+      sx = cxLeftArcCircle + R * Math.cos(ang);
+      sy = cy + R * Math.sin(ang);
+    }
+    html += `
+      <circle cx="${sx.toFixed(1)}" cy="${sy.toFixed(1)}" r="15" fill="rgba(255,214,196,0.22)"/>
+      <circle cx="${sx.toFixed(1)}" cy="${sy.toFixed(1)}" r="8" fill="#ffe6da" stroke="#5e1b28" stroke-width="2.5"/>
+    `;
+  }
+
+  const rMoon = 27;
+  const mx = 250, my = 305;
+  const e = data.moon.elong * DEG;
+  const k = Math.cos(e);
+  const sweep1 = data.moon.elong <= 180 ? 1 : 0;
+  const sweep2 = data.moon.elong <= 180 ? (k >= 0 ? 0 : 1) : (k >= 0 ? 1 : 0);
+  const rx = Math.abs(k) * rMoon;
+
+  html += `
+    <circle cx="${mx}" cy="${my}" r="33" fill="none" stroke="rgba(223,156,118,0.22)" stroke-width="1"/>
+    <circle cx="${mx}" cy="${my}" r="${rMoon}" fill="#1a090d" stroke="rgba(224,130,143,0.45)" stroke-width="1.2"/>
+    <path d="M ${mx} ${my - rMoon} A ${rMoon} ${rMoon} 0 0 ${sweep1} ${mx} ${my + rMoon} A ${rx.toFixed(2)} ${rMoon} 0 0 ${sweep2} ${mx} ${my - rMoon} Z"
+          fill="#f7e5dc" opacity="0.94"/>
+    <text x="250" y="256" text-anchor="middle" fill="#df9c76" font-size="8" letter-spacing="1.6" opacity="0.88">LARNACH</text>
+    <text x="250" y="362" text-anchor="middle" fill="#e0828f" font-size="8" letter-spacing="1.6" opacity="0.88">NIMAE</text>
+  `;
+
+  const kyrActive = data.arb.monthIdx === 12;
+  html += `
+    <path d="M 196 130 C 208 82, 232 62, 250 62 C 268 62, 292 82, 304 130 C 288 106, 270 96, 250 96 C 230 96, 212 106, 196 130 Z"
+          fill="url(#hoodGrad)" stroke="rgba(223,156,118,0.72)" stroke-width="1.6"/>
+    <path d="M 237 112 Q 230 128 225 140 M 263 112 Q 270 128 275 140"
+          fill="none" stroke="rgba(240,180,146,0.55)" stroke-width="1.3" stroke-linecap="round"/>
+
+    <g style="cursor:pointer;" onclick="jumpToMonth(12)" filter="url(#softOrganGlow)">
+      <ellipse cx="250" cy="100" rx="19" ry="22" fill="url(#clitPearl)"
+               stroke="${kyrActive ? '#fff2e8' : '#df9c76'}" stroke-width="${kyrActive ? 2.5 : 1.5}"/>
+      ${kyrActive ? '<ellipse cx="250" cy="100" rx="25" ry="28" fill="none" stroke="#f0b492" stroke-width="1.1" opacity="0.78"/>' : ''}
+      <g transform="translate(250,101)">${getMonthGlyphInner(12)}</g>
+      <title>13. Kyriavar (Varda-Erech · Bezčasí)</title>
+    </g>
+    <text x="250" y="54" text-anchor="middle" fill="${kyrActive ? '#fff0e6' : '#df9c76'}" font-size="8.2" letter-spacing="1.5">VARDA-ERECH</text>
+  `;
+
+  html += `
+    <text x="466" y="301" text-anchor="middle" fill="#e0828f" font-size="9.2" letter-spacing="1">ELAREN-KYRIAN</text>
+    <text x="466" y="314" text-anchor="middle" fill="#b09198" font-size="8.2">(Vzestup · Jaro)</text>
+    <text x="34" y="301" text-anchor="middle" fill="#df9c76" font-size="9.2" letter-spacing="1">LETHET-KYRIAN</text>
+    <text x="34" y="314" text-anchor="middle" fill="#b09198" font-size="8.2">(Sestup · Podzim)</text>
   `;
 
   svg.innerHTML = html;
@@ -1567,8 +2010,8 @@ function updatePeriodCard(data) {
   });
 
   html += `
-    <div class="ritual-item" style="border-color: rgba(90, 143, 105, 0.45);">
-      <div class="ritual-title" style="color: var(--moss-bright);">${data.monthObj.practiceTitle}</div>
+    <div class="ritual-item seasonal">
+      <div class="ritual-title">${data.monthObj.practiceTitle}</div>
       <div class="ritual-body">${data.monthObj.practiceText}</div>
     </div>
   `;
@@ -2027,6 +2470,13 @@ if ("serviceWorker" in navigator) {
 }
 
 (function init() {
+  try {
+    const savedTheme = localStorage.getItem(THEME_STORAGE_KEY);
+    applyTheme(savedTheme === "organic" ? "organic" : "forest", false);
+  } catch (_) {
+    applyTheme("forest", false);
+  }
+
   const sel = document.getElementById("arbMonthSelect");
   MONTHS.forEach((m, idx) => {
     const opt = document.createElement("option");
@@ -2109,4 +2559,5 @@ if ("serviceWorker" in navigator) {
 })();
 </script>
 </body>
-      </html>
+</html>
+
