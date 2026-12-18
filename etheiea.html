@@ -1,0 +1,1439 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" id="metaThemeColor" content="#0e1410" />
+  <title>Etheiea — Denní glyf &amp; Generátor sigil</title>
+  <style>
+    :root {
+      --bg: #0b100d;
+      --bg-card: #121a15;
+      --bg-card-2: #17221b;
+      --border: #2a3a2e;
+      --text: #e6e2d3;
+      --muted: #98a396;
+      --gold: #d4a656;
+      --gold-soft: rgba(212, 166, 86, 0.16);
+      --moss: #5a8f69;
+      --moss-bright: #7ec28f;
+      --font-serif: "Georgia", "Palatino Linotype", "Book Antiqua", serif;
+      --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body.theme-organic {
+      --bg: #0c0608;
+      --bg-card: #150b0f;
+      --bg-card-2: #1d1015;
+      --border: #42232d;
+      --text: #f1e3de;
+      --muted: #b09198;
+      --gold: #df9c76;
+      --gold-soft: rgba(223, 156, 118, 0.16);
+      --moss: #9c3b4c;
+      --moss-bright: #e0828f;
+      background: radial-gradient(circle at 50% 0%, #261017 0%, var(--bg) 68%);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 0;
+      background: radial-gradient(circle at 50% 0%, #16221a 0%, var(--bg) 65%);
+      color: var(--text);
+      font-family: var(--font-sans);
+      line-height: 1.5;
+      min-height: 100vh;
+      transition: background 0.25s ease, color 0.2s ease;
+    }
+
+    header {
+      text-align: center;
+      padding: 16px 16px 8px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(11, 16, 13, 0.85);
+      backdrop-filter: blur(8px);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    body.theme-organic header {
+      background: rgba(12, 6, 8, 0.86);
+    }
+
+    .header-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      position: relative;
+    }
+
+    .theme-toggle {
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 32px;
+      height: 32px;
+      padding: 0;
+      border-radius: 50%;
+      background: transparent;
+      border: 1px solid rgba(212, 166, 86, 0.22);
+      color: var(--gold);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0.52;
+      cursor: pointer;
+      transition: opacity 0.2s, border-color 0.2s, background 0.2s;
+    }
+    .theme-toggle:hover {
+      opacity: 1;
+      background: var(--gold-soft);
+      border-color: var(--gold);
+    }
+    body.theme-organic .theme-toggle {
+      opacity: 0.85;
+      border-color: rgba(224, 130, 143, 0.48);
+      background: rgba(156, 59, 76, 0.16);
+    }
+
+    h1 {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-size: 1.45rem;
+      letter-spacing: 0.14em;
+      color: var(--gold);
+      text-transform: uppercase;
+    }
+
+    .subtitle {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 16px;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+
+    @media (min-width: 900px) {
+      .container {
+        grid-template-columns: 440px 1fr;
+        align-items: start;
+      }
+      .sigil-column {
+        position: sticky;
+        top: 82px;
+      }
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    }
+    body.theme-organic .card {
+      border-radius: 16px;
+      box-shadow: 0 12px 34px rgba(0, 0, 0, 0.45);
+    }
+
+    .card h2 {
+      margin: 0 0 12px;
+      font-family: var(--font-serif);
+      font-size: 1.08rem;
+      color: var(--gold);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      border-bottom: 1px solid rgba(42, 58, 46, 0.6);
+      padding-bottom: 8px;
+    }
+    body.theme-organic .card h2 {
+      border-bottom-color: rgba(66, 35, 45, 0.7);
+    }
+
+    .badge {
+      font-family: var(--font-sans);
+      font-size: 0.72rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--gold-soft);
+      color: var(--gold);
+      border: 1px solid rgba(212, 166, 86, 0.35);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .sigil-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    svg#sigilCanvas {
+      width: 100%;
+      max-width: 390px;
+      height: auto;
+      display: block;
+      border-radius: 14px;
+      user-select: none;
+    }
+
+    .sigil-hero {
+      text-align: center;
+      width: 100%;
+      margin-top: 10px;
+    }
+    .seed-big {
+      font-family: var(--font-serif);
+      font-size: 1.38rem;
+      color: var(--gold);
+      margin: 2px 0;
+    }
+    .seed-sub {
+      font-size: 0.86rem;
+      color: var(--moss-bright);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    @media (max-width: 520px) {
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
+    }
+
+    .stat-box {
+      background: var(--bg-card-2);
+      border: 1px solid rgba(42, 58, 46, 0.7);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+    body.theme-organic .stat-box {
+      border-color: rgba(66, 35, 45, 0.78);
+      border-radius: 12px;
+    }
+    .stat-label {
+      font-size: 0.71rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+    }
+    .stat-val {
+      font-size: 0.96rem;
+      font-weight: 600;
+      margin-top: 2px;
+    }
+    .stat-sub {
+      font-size: 0.79rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    input, select, button, textarea {
+      font-family: var(--font-sans);
+      font-size: 0.92rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #0e1511;
+      color: var(--text);
+      padding: 8px 10px;
+      width: 100%;
+    }
+    body.theme-organic input,
+    body.theme-organic select,
+    body.theme-organic button,
+    body.theme-organic textarea {
+      background: #10080b;
+    }
+
+    button {
+      cursor: pointer;
+      background: #1a2820;
+      border-color: #364f3c;
+      font-weight: 600;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    button:hover {
+      background: #23362b;
+      border-color: var(--gold);
+    }
+    body.theme-organic button {
+      background: #251319;
+      border-color: #542d3a;
+    }
+    body.theme-organic button:hover {
+      background: #331a23;
+      border-color: var(--gold);
+    }
+
+    button.primary {
+      background: linear-gradient(135deg, #735723, #4c3b19);
+      border-color: var(--gold);
+      color: #fff6df;
+    }
+    button.primary:hover {
+      background: linear-gradient(135deg, #8b692b, #5e481e);
+    }
+    body.theme-organic button.primary {
+      background: linear-gradient(135deg, #873748, #57212d);
+      color: #fff2eb;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 8px;
+    }
+    .tab-btn {
+      flex: 1;
+      padding: 7px 10px;
+      font-size: 0.84rem;
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--muted);
+    }
+    .tab-btn.active {
+      background: var(--gold-soft);
+      border-color: rgba(212, 166, 86, 0.42);
+      color: var(--gold);
+    }
+    body.theme-organic .tab-btn {
+      background: transparent;
+      border-color: transparent;
+    }
+    body.theme-organic .tab-btn.active {
+      background: var(--gold-soft);
+      border-color: rgba(223, 156, 118, 0.42);
+      color: var(--gold);
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+    .btn-row button {
+      flex: 1;
+      min-width: 110px;
+    }
+
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .chip-btn {
+      width: auto;
+      padding: 4px 9px;
+      font-size: 0.77rem;
+      border-radius: 6px;
+      font-weight: 500;
+    }
+
+    .letter-token {
+      width: auto;
+      min-width: 44px;
+      padding: 5px 8px;
+      border-radius: 8px;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      line-height: 1.15;
+      background: var(--bg-card-2);
+      border: 1px solid var(--gold);
+      color: var(--text);
+    }
+    .letter-token .lt-char {
+      font-family: var(--font-serif);
+      font-size: 0.96rem;
+      font-weight: bold;
+      color: var(--gold);
+    }
+    .letter-token .lt-meta {
+      font-size: 0.67rem;
+      color: var(--muted);
+    }
+    .letter-token.excluded {
+      opacity: 0.38;
+      border-color: var(--border);
+      text-decoration: line-through;
+    }
+
+    .whisper-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      gap: 6px;
+    }
+    .whisper-item {
+      background: var(--bg-card-2);
+      border: 1px solid rgba(42, 58, 46, 0.55);
+      border-radius: 8px;
+      padding: 6px 9px;
+      font-size: 0.8rem;
+    }
+    body.theme-organic .whisper-item {
+      border-color: rgba(66, 35, 45, 0.7);
+    }
+    .whisper-item strong {
+      color: var(--gold);
+      font-family: var(--font-serif);
+      margin-right: 4px;
+    }
+
+    .check-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    @media (max-width: 520px) {
+      .check-grid { grid-template-columns: 1fr; }
+    }
+    .check-pill {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 10px;
+      border-radius: 8px;
+      background: var(--bg-card-2);
+      border: 1px solid var(--border);
+      font-size: 0.82rem;
+      color: var(--text);
+      cursor: pointer;
+      margin: 0;
+    }
+    .check-pill input {
+      width: auto;
+      margin: 0;
+      accent-color: var(--gold);
+    }
+
+    .ritual-guide {
+      background: var(--bg-card-2);
+      border: 1px solid rgba(90, 143, 105, 0.45);
+      border-radius: 10px;
+      padding: 11px 13px;
+      font-size: 0.83rem;
+    }
+    body.theme-organic .ritual-guide {
+      border-color: rgba(224, 130, 143, 0.45);
+    }
+
+    .muted-note {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+<header>
+  <div class="header-inner">
+    <h1>Etheiea</h1>
+    <div class="subtitle" id="headerSub">Posvátné studium čísel, esencí slov a umění lesních glyfů</div>
+    <button type="button" class="theme-toggle" id="themeToggleBtn" onclick="toggleTheme()" aria-label="Přepnout vizuální režim" title="Přepnout vizuální podobu (Lesní / Organická)">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+        <path d="M12 2.5 C7.5 6.8 6.5 17.2 12 21.5 C17.5 17.2 16.5 6.8 12 2.5 Z"/>
+        <line x1="12" y1="6" x2="12" y2="18" stroke-width="1.3"/>
+      </svg>
+    </button>
+  </div>
+</header>
+
+<main class="container">
+  <!-- LEVÝ SLOUPEC: VIZUÁLNÍ GLYF -->
+  <section class="sigil-column card sigil-wrap">
+    <svg id="sigilCanvas" viewBox="0 0 420 420" aria-label="Vygenerovaný lesní glyf Etheiea"></svg>
+
+    <div class="sigil-hero">
+      <div class="seed-big" id="heroSeedTitle">—</div>
+      <div class="seed-sub" id="heroFormulaDisplay">—</div>
+      <div class="muted-note" id="heroGeomNote">—</div>
+    </div>
+
+    <div class="grid-2" style="width:100%; margin-top:12px;">
+      <div class="stat-box">
+        <div class="stat-label">Prima Essentia</div>
+        <div class="stat-val" id="heroPrima">—</div>
+        <div class="stat-sub" id="heroPrimaSub">—</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">Forma Verbi</div>
+        <div class="stat-val" id="heroForma">—</div>
+        <div class="stat-sub" id="heroFormaSub">—</div>
+      </div>
+    </div>
+
+    <div class="btn-row" style="width:100%; margin-top:12px;">
+      <button type="button" class="primary" onclick="downloadSvg(false)">Stáhnout SVG (s pozadím)</button>
+      <button type="button" onclick="downloadSvg(true)">Stáhnout SVG (čistá linka)</button>
+    </div>
+  </section>
+
+  <!-- PRAVÝ SLOUPEC: FORMULE, ANALÝZA, TVORBA A AKTIVACE -->
+  <section style="display:flex; flex-direction:column; gap:16px;">
+
+    <!-- VSTUP A REŽIM -->
+    <div class="card">
+      <h2>
+        <span>1. Formulace záměru &amp; Zdroj</span>
+        <span class="badge" id="sourceBadge">Denní Varda</span>
+      </h2>
+
+      <div class="tabs">
+        <button type="button" class="tab-btn active" id="tabDailyBtn" onclick="setSourceMode('daily')">Denní glyf (Varda)</button>
+        <button type="button" class="tab-btn" id="tabCustomBtn" onclick="setSourceMode('custom')">Vlastní záměr / slovo</button>
+      </div>
+
+      <!-- DENNÍ REŽIM -->
+      <div id="panelDaily">
+        <div class="grid-2">
+          <div>
+            <label for="dailyDateInput">Datum</label>
+            <input type="date" id="dailyDateInput" />
+          </div>
+          <div>
+            <label for="dailyTimeInput">Čas (hranice úsvitu)</label>
+            <input type="time" id="dailyTimeInput" />
+          </div>
+        </div>
+        <div class="grid-2" style="margin-top:8px;">
+          <div>
+            <label for="dailyFormulaStyle">Hustota denní formule</label>
+            <select id="dailyFormulaStyle" onchange="rebuildAndRender()">
+              <option value="month_day">Měsíc + den (např. Kyriavar kar)</option>
+              <option value="month_day_moon">Měsíc + den + fáze Měsíce (Daevar)</option>
+              <option value="month_only">Pouze měsíc (esence měsíce)</option>
+            </select>
+          </div>
+          <div>
+            <label for="calcMethodDaily">Metoda výběru písmen</label>
+            <select id="calcMethodDaily" onchange="onMethodChange()">
+              <option value="unique">Sigil (unikátní písmena bez duplicit)</option>
+              <option value="all">Analýza slova (všechna písmena)</option>
+            </select>
+          </div>
+        </div>
+        <div class="btn-row">
+          <button type="button" class="primary" onclick="setDailyNow()">Nyní (aktuální Varda)</button>
+        </div>
+        <div class="muted-note" id="dailyInfoNote">—</div>
+      </div>
+
+      <!-- VLASTNÍ ZÁMĚR -->
+      <div id="panelCustom" class="hidden">
+        <div class="grid-2">
+          <div>
+            <label for="customTextInput">Formule v Ríle, slovo nebo jméno (Intentio Varda)</label>
+            <input type="text" id="customTextInput" value="Esil esi na golril Rila" placeholder="Zadejte formuli v Ríle nebo vlastní text…" />
+          </div>
+          <div>
+            <label for="calcMethodCustom">Metoda výpočtu</label>
+            <select id="calcMethodCustom" onchange="onMethodChange()">
+              <option value="unique">Sigil (unikátní písmena bez duplicit)</option>
+              <option value="all">Analýza slova (všechna písmena)</option>
+            </select>
+          </div>
+        </div>
+
+        <label style="margin-top:10px;">Příklady přímo z knihy (Příloha C):</label>
+        <div class="chip-row">
+          <button type="button" class="chip-btn" onclick="loadBookExample('Nimae', 'all')">Nimae (slovo → 7)</button>
+          <button type="button" class="chip-btn" onclick="loadBookExample('Dei', 'all')">Dei (slovo → 6)</button>
+          <button type="button" class="chip-btn" onclick="loadBookExample('Daesen Nacha esi esilen', 'unique', 'D,S,N,C,H,E,I,L')">Ochrana Lesa (sigil → 7)</button>
+          <button type="button" class="chip-btn" onclick="loadBookExample('Esil esi na golril Rila', 'unique', 'E,S,L,N,G,R')">Spojení s Lesem (sigil → 7)</button>
+        </div>
+
+        <label style="margin-top:10px;">Rychlé vložení pojmů jazyka Ríla:</label>
+        <div class="chip-row">
+          <button type="button" class="chip-btn" onclick="appendRilaWord('Esil')">Esil (já)</button>
+          <button type="button" class="chip-btn" onclick="appendRilaWord('esi')">esi (je)</button>
+          <button type="button" class="chip-btn" onclick="appendRilaWord('Nacha')">Nacha (lesa)</button>
+          <button type="button" class="chip-btn" onclick="appendRilaWord('Daesen')">Daesen (ochrana)</button>
+          <button type="button" class="chip-btn" onclick="appendRilaWord('Arasin')">Arasin (harmonie)</button>
+          <button type="button" class="chip-btn" onclick="appendRilaWord('Gol')">Gol (spojení)</button>
+          <button type="button" class="chip-btn" onclick="appendRilaWord('Hedd')">Hedd (klid)</button>
+          <button type="button" class="chip-btn" onclick="appendRilaWord('Eryvion')">Eryvion (vytržení)</button>
+          <button type="button" class="chip-btn" onclick="appendRilaWord('Arathen')">Arathen (mír)</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- KROK 2: LINGVISTICKÁ TRANSFORMACE -->
+    <div class="card">
+      <h2>
+        <span>2. Essentia Rilae (rozklad písmen)</span>
+        <span class="badge" id="activeCountBadge">—</span>
+      </h2>
+      <div class="muted-note" style="margin-top:0;">
+        Kliknutím na libovolné písmeno jej můžete vyřadit nebo vrátit (jako při výběru klíčových souhlásek akronymu na str. 130).
+      </div>
+      <div id="letterTokens" class="chip-row" style="margin-top:10px;"></div>
+
+      <div class="grid-2" style="margin-top:12px;">
+        <div class="stat-box">
+          <div class="stat-label">Hlasy Esencí (Voces Essentiae)</div>
+          <div class="stat-sub" id="vocesOut" style="color:var(--text);">—</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Archetypální podstata (Semeno)</div>
+          <div class="stat-sub" id="seedMeaningOut" style="color:var(--text);">—</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- KROK 3 & 4: GEOMETRIE A SYMBOLON INCORPORARE -->
+    <div class="card">
+      <h2>
+        <span>3. Forma Etheiea &amp; Symbolon Incorporare</span>
+        <span class="badge" id="sigilTypeBadge">Osobní sigil</span>
+      </h2>
+
+      <div class="grid-3">
+        <div>
+          <label for="sigilTypeSelect">Účel sigilu (aplikace)</label>
+          <select id="sigilTypeSelect" onchange="updateActivationCard()">
+            <option value="personae">Osobní sigil (Sigillum Personae)</option>
+            <option value="daesen">Ochranný glyf (Glyphum Daesen)</option>
+            <option value="orbis">Meditační mandala (Orbis Contemplativus)</option>
+            <option value="locus">Značka Místa Síly (Signum Loci Potentiae)</option>
+            <option value="rituale">Rituální sigil (Sigillum Rituale)</option>
+            <option value="somnii">Snový sigil (Sigillum Somnii)</option>
+          </select>
+        </div>
+        <div>
+          <label for="pathStyleSelect">Styl dráhy písmen</label>
+          <select id="pathStyleSelect" onchange="renderSigilOnly()">
+            <option value="organic">Kořenový / plynulý tah</option>
+            <option value="angular">Runový / lomený tah</option>
+          </select>
+        </div>
+        <div>
+          <label for="natureMotifSelect">Přírodní prvek</label>
+          <select id="natureMotifSelect" onchange="renderSigilOnly()">
+            <option value="roots">Kořeny &amp; větve (3+3)</option>
+            <option value="spiral">Spirála proudění</option>
+            <option value="leaves">Stylizované listy</option>
+            <option value="none">Čistá geometrie (bez prvku)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="check-grid" style="margin-top:10px;">
+        <label class="check-pill">
+          <input type="checkbox" id="optWillAxis" checked onchange="renderSigilOnly()" />
+          <span>Osa vůle (vertikála + lemniskáta)</span>
+        </label>
+        <label class="check-pill">
+          <input type="checkbox" id="optMoonMotif" checked onchange="renderSigilOnly()" />
+          <span>Symbol Nimae (aktuální fáze Měsíce)</span>
+        </label>
+        <label class="check-pill">
+          <input type="checkbox" id="optAntlerMotif" onchange="renderSigilOnly()" />
+          <span>Symbol Larnacha (paroží)</span>
+        </label>
+        <label class="check-pill">
+          <input type="checkbox" id="optShowLetters" checked onchange="renderSigilOnly()" />
+          <span>Zobrazit značky na kruhu Ríly (1–26)</span>
+        </label>
+      </div>
+    </div>
+
+    <!-- KROK 6: ŠEPOTY RÍLY -->
+    <div class="card">
+      <h2>
+        <span>4. Susurri Rilae (Šepoty písmen)</span>
+        <span class="badge">Tabulka 3</span>
+      </h2>
+      <ul id="whispersList" class="whisper-list"></ul>
+    </div>
+
+    <!-- KROK 7: AKTIVACE A ZASVĚCENÍ -->
+    <div class="card">
+      <h2>
+        <span>5. Activatio et Consecratio</span>
+        <span class="badge">Rituální rámec</span>
+      </h2>
+      <div class="ritual-guide" id="activationGuide">—</div>
+    </div>
+
+  </section>
+</main>
+
+<script>
+// =========================================================================
+// 1. TABULKY ETHEIEY (Příloha C, str. 132–136)
+// =========================================================================
+const RILA_TABLE = {
+  A: { order: 2,  val: 2, whisper: "Síla" },
+  B: { order: 16, val: 5, whisper: "Moudrost, znalost, rozum" },
+  C: { order: 11, val: 3, whisper: "Harmonie, rovnováha" },
+  D: { order: 18, val: 6, whisper: "Intuice, instinkt, zjevení" },
+  E: { order: 9,  val: 9, whisper: "Tvořivost, vynalézavost, inspirace" },
+  F: { order: 21, val: 2, whisper: "Ochrana, bezpečí" },
+  G: { order: 15, val: 7, whisper: "Růst, rozvoj" },
+  H: { order: 4,  val: 4, whisper: "Komunikace, výřečnost" },
+  I: { order: 22, val: 9, whisper: "Představivost, snění, vize" },
+  J: { order: 20, val: 1, whisper: "Spravedlnost, čestnost, odvaha" },
+  K: { order: 10, val: 1, whisper: "Uzdravení, obnova, vyrovnanost" },
+  L: { order: 1,  val: 1, whisper: "Limity, hranice, omezení" },
+  M: { order: 23, val: 2, whisper: "Podpora, útěcha, soucit" },
+  N: { order: 3,  val: 3, whisper: "Rozhodnost, vytrvalost, pevnost" },
+  O: { order: 24, val: 7, whisper: "Hloubka, introspekce, vnitřní klid" },
+  P: { order: 17, val: 5, whisper: "Svoboda, nezávislost, spontánnost" },
+  Q: { order: 5,  val: 5, whisper: "Tajemství, záhada, mystika" },
+  R: { order: 26, val: 6, whisper: "Vedení" },
+  S: { order: 12, val: 8, whisper: "Uzemňování, stabilita, reálnost" },
+  T: { order: 7,  val: 7, whisper: "Posvátnost, úcta, transcendence" },
+  U: { order: 13, val: 2, whisper: "Emoce, city, cítění" },
+  V: { order: 14, val: 4, whisper: "Proměna, evoluce, vývoj" },
+  W: { order: 6,  val: 4, whisper: "Hojnost, bohatství, štědrost" },
+  X: { order: 25, val: 6, whisper: "Plodnost, zrození, oplodnění" },
+  Y: { order: 19, val: 1, whisper: "Konec, přeměna, smrt" },
+  Z: { order: 8,  val: 8, whisper: "Jednota, celistvost, propojenost" }
+};
+
+const ORDER_TO_LETTER = {};
+Object.keys(RILA_TABLE).forEach(ch => { ORDER_TO_LETTER[RILA_TABLE[ch].order] = ch; });
+
+const NUM_PRINCIPLES = {
+  1: { meaning: "Počátek, zrození, pramen, jednota, vůle", shape: "Bod / Přímka", lore: "Spojeno s živlem Vody a Larnachionem. Prvotní jiskra a přímá cesta k cíli." },
+  2: { meaning: "Dualita, polarita, rovnováha, partnerství", shape: "Dva kruhy / Elipsa (Mandorla)", lore: "Spojeno s Nimae a Larnachem a živlem Ohně. Cesta mezi dvěma póly." },
+  3: { meaning: "Trojice, cyklus, harmonie, tvořivost", shape: "Trojúhelník", lore: "Spojeno s Larnachem, Nimae a Arbionem. Cyklická povaha života." },
+  4: { meaning: "Stabilita, ukotvení, pořádek, čtyři světové strany", shape: "Čtverec / Kříž", lore: "Spojeno se čtyřmi živly a světovými stranami. Uspořádání a pevnost." },
+  5: { meaning: "Změna, svoboda, pohyb, pět smyslů", shape: "Pentagram / Pěticípá hvězda", lore: "Pět smyslů člověka a pět elementů v harmonii s energií přírody." },
+  6: { meaning: "Láska, soulad, plodnost, rovnováha", shape: "Šestiúhelník / Šesticípá hvězda", lore: "Propojení protikladů nahoře a dole, struktura včelích pláství." },
+  7: { meaning: "Mystérium, posvátno, poznání, dokonalost", shape: "Sedmicípá hvězda / Labyrint", lore: "Sedm nebeských sfér a labyrint cesty do vnitřního světa." },
+  8: { meaning: "Nekonečno, věčnost, hojnost, síla", shape: "Dvojitý kříž / Osmiúhelník / Lemniskáta", lore: "Neustálý tok energie, spojení kruhu (nebe) a čtverce (země)." },
+  9: { meaning: "Završení, dosažení cíle, transformace, duchovní povznesení, smrt", shape: "Spirála / Enneagram", lore: "Cyklus života, smrti a znovuzrození; cyklické proudění Lesní Síly." }
+};
+
+const SIGIL_USAGE = {
+  personae: { label: "Osobní sigil", mat: "dubové či březové dřevo (amuletské zpracování)", time: "úsvit nebo fáze rostoucího Měsíce (Daevar-Nim)" },
+  daesen:   { label: "Ochranný glyf", mat: "tvrdé dubové dřevo nebo kámen (žula)", time: "za silné stability Pole (úplněk nebo rovnodennost)" },
+  orbis:    { label: "Meditační mandala", mat: "pergamen, přírodní pigment nebo kresba do písku", time: "novoluní (Daevar-Linn) či Varda-Erech" },
+  locus:    { label: "Značka Místa Síly", mat: "rytina do kamene či dřeva na okraji Ohniska", time: "po předchozím očištění prostoru jalovcem" },
+  rituale:  { label: "Rituální sigil", mat: "dočasná kresba v lesní půdě, mechu nebo popelu", time: "v hodinu obřadu dle Kalendáře Arbionu" },
+  somnii:   { label: "Snový sigil", mat: "tenká lipová destička pod polštářem či u lůžka", time: "před spánkem s nálevem či dýmem heřmánku" }
+};
+
+// =========================================================================
+// 2. ZÁKLAD KALENDÁŘE & ASTRONOMIE PRO DENNÍ VARDU
+// =========================================================================
+const MONTHS_RILA = [
+  "Nimavar", "Nirthavar", "Ravienvar", "Aeldirvar", "Vienavar", "Sulavar",
+  "Larnachvar", "Vyrthavar", "Erlaivar", "Siaravar", "Moravar", "Bauravar", "Kyriavar"
+];
+const RILA_NUMS = { 1: "un", 2: "do", 3: "tri", 4: "kar", 5: "go", 6: "ses", 7: "sep", 8: "ok", 9: "nev", 10: "des", 20: "dodes" };
+function numToRila(n) {
+  if (RILA_NUMS[n]) return RILA_NUMS[n];
+  if (n > 10 && n < 20) return `des en ${RILA_NUMS[n - 10]}`;
+  if (n > 20 && n < 30) return `dodes en ${RILA_NUMS[n - 20]}`;
+  if (n === 30) return "tri des";
+  if (n === 31) return "tri des en un";
+  return String(n);
+}
+
+const DEG = Math.PI / 180;
+function mod360(x) { return ((x % 360) + 360) % 360; }
+function toJulian(date) { return date.getTime() / 86400000 + 2440587.5; }
+function fromJulian(jd) { return new Date((jd - 2440587.5) * 86400000); }
+
+function getSunriseForUTCDate(y, m, d, lat, lon) {
+  const noonUTC = Date.UTC(y, m, d, 12, 0, 0);
+  const jdNoon = noonUTC / 86400000 + 2440587.5;
+  const n = Math.round(jdNoon - 2451545.0 + 0.0008);
+  const jStar = n - lon / 360;
+  const M = mod360(357.5291 + 0.98560028 * jStar);
+  const C = 1.9148 * Math.sin(M * DEG) + 0.0200 * Math.sin(2 * M * DEG) + 0.0003 * Math.sin(3 * M * DEG);
+  const lambda = mod360(M + C + 180 + 102.9372);
+  const jTransit = 2451545.0 + jStar + 0.0053 * Math.sin(M * DEG) - 0.0069 * Math.sin(2 * lambda * DEG);
+  const sinDec = Math.sin(lambda * DEG) * Math.sin(23.4397 * DEG);
+  const cosDec = Math.cos(Math.asin(sinDec));
+  const cosOmega = (Math.sin(-0.833 * DEG) - Math.sin(lat * DEG) * sinDec) / (Math.cos(lat * DEG) * cosDec);
+  if (cosOmega >= 1 || cosOmega <= -1) return new Date(Date.UTC(y, m, d, 6, 0));
+  const omega = Math.acos(cosOmega) * (180 / Math.PI);
+  return fromJulian(jTransit - omega / 360);
+}
+
+function getMoonPhaseSimple(date) {
+  const d = toJulian(date) - 2451545.0;
+  const M = mod360(357.5291 + 0.98560028 * d);
+  const C = 1.9148 * Math.sin(M * DEG) + 0.0200 * Math.sin(2 * M * DEG);
+  const sunLon = mod360(M + C + 180 + 102.9372);
+  const Lm = mod360(218.3164 + 13.1763965 * d);
+  const Mm = mod360(134.9634 + 13.0649930 * d);
+  const D = mod360(297.8502 + 12.1907491 * d);
+  const moonLon = mod360(Lm + 6.289 * Math.sin(Mm * DEG) - 1.274 * Math.sin((Mm - 2 * D) * DEG) + 0.658 * Math.sin(2 * D * DEG));
+  const elong = mod360(moonLon - sunLon);
+  let rila = "Daevar Vaelin";
+  if (elong < 45 || elong >= 315) rila = "Daevar Linn";
+  else if (elong < 135) rila = "Daevar Nim";
+  else if (elong < 225) rila = "Daevar Vaelin";
+  else rila = "Daevar Mor";
+  return { elong, rila };
+}
+
+function isLeapYear(y) { return (y % 4 === 0 && y % 100 !== 0) || (y % 400 === 0); }
+
+function computeDailyArbion(dt, lat, lon) {
+  const y = dt.getFullYear(), m = dt.getMonth(), d = dt.getDate();
+  const sunriseToday = getSunriseForUTCDate(y, m, d, lat, lon);
+  const vardaDate = new Date(y, m, d);
+  const beforeDawn = dt < sunriseToday;
+  if (beforeDawn) vardaDate.setDate(vardaDate.getDate() - 1);
+
+  const vy = vardaDate.getFullYear(), vm = vardaDate.getMonth(), vd = vardaDate.getDate();
+  const utc = Date.UTC(vy, vm, vd);
+  const dec21 = Date.UTC(vy, 11, 21);
+  const arbStartYear = utc >= dec21 ? vy : vy - 1;
+  let rem = Math.round((utc - Date.UTC(arbStartYear, 11, 21)) / 86400000);
+  const lengths = [30, 30, isLeapYear(arbStartYear + 1) ? 31 : 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 5];
+  let monthIdx = 0;
+  while (monthIdx < 12 && rem >= lengths[monthIdx]) {
+    rem -= lengths[monthIdx];
+    monthIdx++;
+  }
+  const dayNum = rem + 1;
+  const moon = getMoonPhaseSimple(dt);
+  return { monthIdx, monthRila: MONTHS_RILA[monthIdx], dayNum, dayRila: numToRila(dayNum), moon, beforeDawn, sunriseToday };
+}
+
+// =========================================================================
+// 3. STAV APLIKACE & ANALÝZA ETHEIEY
+// =========================================================================
+let appState = {
+  theme: "forest",
+  sourceMode: "daily", // 'daily' | 'custom'
+  lat: 49.5576,
+  lon: 13.9506,
+  locName: "Březnice",
+  tokens: [], // { char, active }
+  dailyInfo: null,
+  analysis: null
+};
+
+function normalizeLetters(text) {
+  return String(text || "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toUpperCase()
+    .replace(/[^A-Z]/g, "");
+}
+
+function digitalRoot(n) {
+  let x = Math.abs(Math.round(n));
+  if (x === 0) return 0;
+  while (x > 9) {
+    x = String(x).split("").reduce((a, b) => a + Number(b), 0);
+  }
+  return x;
+}
+
+function buildTokens(text, method, presetWhitelist = null) {
+  const clean = normalizeLetters(text);
+  let chars = clean.split("");
+  if (method === "unique") {
+    const seen = new Set();
+    chars = chars.filter(c => {
+      if (seen.has(c)) return false;
+      seen.add(c);
+      return true;
+    });
+  }
+  const wl = presetWhitelist ? new Set(presetWhitelist.split(",")) : null;
+  appState.tokens = chars.map(c => ({
+    char: c,
+    active: wl ? wl.has(c) : true
+  }));
+}
+
+function analyzeTokens() {
+  const activeChars = appState.tokens.filter(t => t.active).map(t => t.char);
+  const rawLen = normalizeLetters(getCurrentFormulaText()).length;
+  const activeCount = activeChars.length;
+
+  let prima = 0;
+  const counts = {};
+  const uniqueOrder = [];
+  const uniqueSet = new Set();
+
+  activeChars.forEach(c => {
+    const entry = RILA_TABLE[c];
+    if (!entry) return;
+    prima += entry.val;
+    counts[entry.val] = (counts[entry.val] || 0) + 1;
+    if (!uniqueSet.has(c)) {
+      uniqueSet.add(c);
+      uniqueOrder.push(c);
+    }
+  });
+
+  const primaLetter = (prima >= 1 && prima <= 26) ? ORDER_TO_LETTER[prima] : null;
+  const seed = activeCount > 0 ? digitalRoot(prima) : 0;
+
+  const formaCount = getCurrentMethod() === "all" ? rawLen : activeCount;
+  const formaLetter = (formaCount >= 1 && formaCount <= 26) ? ORDER_TO_LETTER[formaCount] : null;
+  const formaSeed = formaCount > 0 ? digitalRoot(formaCount) : 0;
+
+  const voces = Object.entries(counts)
+    .sort((a, b) => b[1] - a[1] || Number(a[0]) - Number(b[0]));
+
+  return {
+    activeChars,
+    uniqueOrder,
+    prima,
+    primaLetter,
+    seed,
+    formaCount,
+    formaLetter,
+    formaSeed,
+    voces
+  };
+}
+
+function getCurrentMethod() {
+  return appState.sourceMode === "daily"
+    ? document.getElementById("calcMethodDaily").value
+    : document.getElementById("calcMethodCustom").value;
+}
+
+function getCurrentFormulaText() {
+  if (appState.sourceMode === "custom") {
+    return document.getElementById("customTextInput").value || "";
+  }
+  const dStr = document.getElementById("dailyDateInput").value;
+  const tStr = document.getElementById("dailyTimeInput").value || "12:00";
+  const [y, m, d] = dStr.split("-").map(Number);
+  const [hh, mm] = tStr.split(":").map(Number);
+  const dt = new Date(y, m - 1, d, hh, mm, 0);
+
+  const info = computeDailyArbion(dt, appState.lat, appState.lon);
+  appState.dailyInfo = info;
+  const style = document.getElementById("dailyFormulaStyle").value;
+  if (style === "month_only") return info.monthRila;
+  if (style === "month_day_moon") return `${info.monthRila} ${info.dayRila} ${info.moon.rila}`;
+  return `${info.monthRila} ${info.dayRila}`;
+}
+
+// =========================================================================
+// 4. PROCEDURÁLNÍ SVG GENERÁTOR SIGILU (FORMA ETHEIEA)
+// =========================================================================
+function polar(cx, cy, r, angleRad) {
+  return { x: cx + r * Math.cos(angleRad), y: cy + r * Math.sin(angleRad) };
+}
+
+function buildSacredGeometrySVG(seed, pal) {
+  const cx = 210, cy = 210, R = 148;
+  let g = "";
+
+  // Základní tvar podle Referenční tabulky 4 (1–9)
+  switch (seed) {
+    case 1: // Bod / Přímka
+      g += `<line x1="${cx}" y1="${cy - R}" x2="${cx}" y2="${cy + R}" stroke="${pal.geom}" stroke-width="1.5"/>`;
+      g += `<circle cx="${cx}" cy="${cy}" r="14" fill="none" stroke="${pal.geom}" stroke-width="1.4"/>`;
+      g += `<circle cx="${cx}" cy="${cy}" r="4.5" fill="${pal.gold}"/>`;
+      break;
+    case 2: // Dva kruhy / Mandorla
+      g += `<circle cx="${cx}" cy="${cy - 42}" r="96" fill="none" stroke="${pal.geom}" stroke-width="1.35"/>`;
+      g += `<circle cx="${cx}" cy="${cy + 42}" r="96" fill="none" stroke="${pal.geom}" stroke-width="1.35"/>`;
+      g += `<ellipse cx="${cx}" cy="${cy}" rx="68" ry="${R}" fill="none" stroke="${pal.geomSoft}" stroke-width="1" stroke-dasharray="4,4"/>`;
+      break;
+    case 3: { // Trojúhelník
+      const pts = [0, 1, 2].map(k => polar(cx, cy, R, -Math.PI / 2 + k * (2 * Math.PI / 3)));
+      g += `<polygon points="${pts.map(p => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(" ")}" fill="none" stroke="${pal.geom}" stroke-width="1.5"/>`;
+      const ptsIn = [0, 1, 2].map(k => polar(cx, cy, R * 0.56, Math.PI / 2 + k * (2 * Math.PI / 3)));
+      g += `<polygon points="${ptsIn.map(p => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(" ")}" fill="none" stroke="${pal.geomSoft}" stroke-width="1"/>`;
+      break;
+    }
+    case 4: { // Čtverec / Kříž
+      const pts = [0, 1, 2, 3].map(k => polar(cx, cy, R * 0.94, -Math.PI / 4 + k * (Math.PI / 2)));
+      g += `<polygon points="${pts.map(p => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(" ")}" fill="none" stroke="${pal.geom}" stroke-width="1.45"/>`;
+      g += `<line x1="${cx}" y1="${cy - R}" x2="${cx}" y2="${cy + R}" stroke="${pal.geomSoft}" stroke-width="1.1"/>`;
+      g += `<line x1="${cx - R}" y1="${cy}" x2="${cx + R}" y2="${cy}" stroke="${pal.geomSoft}" stroke-width="1.1"/>`;
+      break;
+    }
+    case 5: { // Pentagram / Pěticípá hvězda
+      const pts = [0, 1, 2, 3, 4].map(k => polar(cx, cy, R, -Math.PI / 2 + k * (2 * Math.PI / 5)));
+      const star = [0, 2, 4, 1, 3].map(i => pts[i]);
+      g += `<polygon points="${pts.map(p => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(" ")}" fill="none" stroke="${pal.geomSoft}" stroke-width="1"/>`;
+      g += `<polygon points="${star.map(p => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(" ")}" fill="none" stroke="${pal.geom}" stroke-width="1.45"/>`;
+      break;
+    }
+    case 6: { // Šestiúhelník / Šesticípá hvězda
+      const t1 = [0, 1, 2].map(k => polar(cx, cy, R, -Math.PI / 2 + k * (2 * Math.PI / 3)));
+      const t2 = [0, 1, 2].map(k => polar(cx, cy, R, Math.PI / 2 + k * (2 * Math.PI / 3)));
+      const hex = [0, 1, 2, 3, 4, 5].map(k => polar(cx, cy, R, -Math.PI / 2 + k * (Math.PI / 3)));
+      g += `<polygon points="${hex.map(p => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(" ")}" fill="none" stroke="${pal.geomSoft}" stroke-width="1"/>`;
+      g += `<polygon points="${t1.map(p => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(" ")}" fill="none" stroke="${pal.geom}" stroke-width="1.4"/>`;
+      g += `<polygon points="${t2.map(p => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(" ")}" fill="none" stroke="${pal.geom}" stroke-width="1.4"/>`;
+      break;
+    }
+    case 7: { // Sedmicípá hvězda / Labyrint
+      const pts = Array.from({ length: 7 }, (_, k) => polar(cx, cy, R, -Math.PI / 2 + k * (2 * Math.PI / 7)));
+      const star = Array.from({ length: 7 }, (_, k) => pts[(k * 3) % 7]);
+      g += `<polygon points="${star.map(p => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(" ")}" fill="none" stroke="${pal.geom}" stroke-width="1.35"/>`;
+      [112, 82, 52].forEach((rr, idx) => {
+        g += `<circle cx="${cx}" cy="${cy}" r="${rr}" fill="none" stroke="${pal.geomSoft}" stroke-width="0.95" stroke-dasharray="${18 + idx * 6},7"/>`;
+      });
+      break;
+    }
+    case 8: { // Osmiúhelník / Dvojitý kříž / Lemniskáta
+      const oct = Array.from({ length: 8 }, (_, k) => polar(cx, cy, R, -Math.PI / 8 + k * (Math.PI / 4)));
+      g += `<polygon points="${oct.map(p => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(" ")}" fill="none" stroke="${pal.geom}" stroke-width="1.35"/>`;
+      g += `<line x1="${cx}" y1="${cy - R}" x2="${cx}" y2="${cy + R}" stroke="${pal.geomSoft}" stroke-width="1"/>`;
+      g += `<line x1="${cx - R}" y1="${cy}" x2="${cx + R}" y2="${cy}" stroke="${pal.geomSoft}" stroke-width="1"/>`;
+      g += `<path d="M ${cx} ${cy} C ${cx - 46} ${cy - 34}, ${cx - 66} ${cy + 34}, ${cx} ${cy} C ${cx + 66} ${cy - 34}, ${cx + 46} ${cy + 34}, ${cx} ${cy}" fill="none" stroke="${pal.geom}" stroke-width="1.35"/>`;
+      break;
+    }
+    case 9: { // Spirála / Enneagram
+      const pts = Array.from({ length: 9 }, (_, k) => polar(cx, cy, R, -Math.PI / 2 + k * (2 * Math.PI / 9)));
+      const tri = [0, 3, 6].map(i => pts[i]);
+      const hex6 = [1, 4, 2, 8, 5, 7].map(i => pts[i]);
+      g += `<polygon points="${tri.map(p => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(" ")}" fill="none" stroke="${pal.geomSoft}" stroke-width="1.1"/>`;
+      g += `<polygon points="${hex6.map(p => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(" ")}" fill="none" stroke="${pal.geomSoft}" stroke-width="1"/>`;
+      // Spirála
+      let sp = `M ${cx} ${cy}`;
+      for (let a = 0; a <= Math.PI * 6; a += 0.18) {
+        const sr = 4 + (a / (Math.PI * 6)) * (R * 0.88);
+        const p = polar(cx, cy, sr, a - Math.PI / 2);
+        sp += ` L ${p.x.toFixed(1)} ${p.y.toFixed(1)}`;
+      }
+      g += `<path d="${sp}" fill="none" stroke="${pal.geom}" stroke-width="1.35"/>`;
+      break;
+    }
+  }
+  return g;
+}
+
+function buildSigilPathSVG(chars, pathStyle, pal) {
+  if (!chars.length) return "";
+  const cx = 210, cy = 210;
+
+  const nodes = chars.map((ch, idx) => {
+    const info = RILA_TABLE[ch];
+    const angle = ((info.order - 1) / 26) * Math.PI * 2 - Math.PI / 2;
+    // Poloměr 52..126 podle hodnoty písmene (1..9), mírně odlišený při opakování
+    const radius = 50 + info.val * 8.2 + (idx % 2 === 0 ? 0 : 2);
+    return { ...polar(cx, cy, radius, angle), ch, order: info.order };
+  });
+
+  if (nodes.length === 1) {
+    const p = nodes[0];
+    return `
+      <line x1="${cx}" y1="${cy}" x2="${p.x.toFixed(1)}" y2="${p.y.toFixed(1)}" stroke="${pal.sigil}" stroke-width="2.8" stroke-linecap="round"/>
+      <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="6" fill="none" stroke="${pal.sigil}" stroke-width="2.4"/>
+    `;
+  }
+
+  let d = "";
+  if (pathStyle === "angular") {
+    d = `M ${nodes[0].x.toFixed(1)} ${nodes[0].y.toFixed(1)}`;
+    for (let i = 1; i < nodes.length; i++) {
+      d += ` L ${nodes[i].x.toFixed(1)} ${nodes[i].y.toFixed(1)}`;
+    }
+  } else {
+    // Plynulá kvadratická křivka přes středové body (kořenový/kaligrafický tah)
+    d = `M ${nodes[0].x.toFixed(1)} ${nodes[0].y.toFixed(1)}`;
+    for (let i = 1; i < nodes.length - 1; i++) {
+      const mx = (nodes[i].x + nodes[i + 1].x) / 2;
+      const my = (nodes[i].y + nodes[i + 1].y) / 2;
+      d += ` Q ${nodes[i].x.toFixed(1)} ${nodes[i].y.toFixed(1)} ${mx.toFixed(1)} ${my.toFixed(1)}`;
+    }
+    const last = nodes[nodes.length - 1];
+    d += ` T ${last.x.toFixed(1)} ${last.y.toFixed(1)}`;
+  }
+
+  // Počáteční kroužek a koncový příčný tah (uzamčení záměru)
+  const first = nodes[0];
+  const prev = nodes[nodes.length - 2];
+  const last = nodes[nodes.length - 1];
+  const endAng = Math.atan2(last.y - prev.y, last.x - prev.x);
+  const perpAng = endAng + Math.PI / 2;
+  const bar1 = polar(last.x, last.y, 7, perpAng);
+  const bar2 = polar(last.x, last.y, -7, perpAng);
+
+  let dots = "";
+  nodes.forEach((n, idx) => {
+    if (idx > 0 && idx < nodes.length - 1) {
+      dots += `<circle cx="${n.x.toFixed(1)}" cy="${n.y.toFixed(1)}" r="2.6" fill="${pal.sigil}"/>`;
+    }
+  });
+
+  return `
+    <path d="${d}" fill="none" stroke="${pal.sigil}" stroke-width="2.9" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="${first.x.toFixed(1)}" cy="${first.y.toFixed(1)}" r="5.5" fill="${pal.bg}" stroke="${pal.sigil}" stroke-width="2.4"/>
+    ${dots}
+    <line x1="${bar1.x.toFixed(1)}" y1="${bar1.y.toFixed(1)}" x2="${bar2.x.toFixed(1)}" y2="${bar2.y.toFixed(1)}" stroke="${pal.sigil}" stroke-width="2.4" stroke-linecap="round"/>
+  `;
+}
+
+function renderSigilOnly() {
+  const svg = document.getElementById("sigilCanvas");
+  const an = appState.analysis;
+  const org = appState.theme === "organic";
+
+  const pal = org ? {
+    bg: "#10080b",
+    bgGrad1: "#2a1118",
+    bgGrad2: "#0d0608",
+    ring: "rgba(223,156,118,0.34)",
+    tick: "rgba(224,130,143,0.35)",
+    geom: "rgba(224,130,143,0.58)",
+    geomSoft: "rgba(223,156,118,0.28)",
+    sigil: "#ffe7da",
+    gold: "#df9c76",
+    accent: "#e0828f",
+    label: "#b09198"
+  } : {
+    bg: "#0b100d",
+    bgGrad1: "#19291e",
+    bgGrad2: "#0b100d",
+    ring: "rgba(212,166,86,0.35)",
+    tick: "rgba(126,194,143,0.34)",
+    geom: "rgba(90,143,105,0.72)",
+    geomSoft: "rgba(212,166,86,0.28)",
+    sigil: "#f5dfac",
+    gold: "#d4a656",
+    accent: "#7ec28f",
+    label: "#98a396"
+  };
+
+  const cx = 210, cy = 210;
+  const showLetters = document.getElementById("optShowLetters").checked;
+  const optWillAxis = document.getElementById("optWillAxis").checked;
+  const optMoon = document.getElementById("optMoonMotif").checked;
+  const optAntler = document.getElementById("optAntlerMotif").checked;
+  const pathStyle = document.getElementById("pathStyleSelect").value;
+  const natureMotif = document.getElementById("natureMotifSelect").value;
+
+  let ringLetters = "";
+  for (let o = 1; o <= 26; o++) {
+    const ch = ORDER_TO_LETTER[o];
+    const ang = ((o - 1) / 26) * Math.PI * 2 - Math.PI / 2;
+    const p1 = polar(cx, cy, 166, ang);
+    const p2 = polar(cx, cy, 173, ang);
+    const isUsed = an && an.activeChars.includes(ch);
+    ringLetters += `<line x1="${p1.x.toFixed(1)}" y1="${p1.y.toFixed(1)}" x2="${p2.x.toFixed(1)}" y2="${p2.y.toFixed(1)}" stroke="${isUsed ? pal.gold : pal.tick}" stroke-width="${isUsed ? 1.8 : 0.9}"/>`;
+    if (showLetters) {
+      const pt = polar(cx, cy, 184, ang);
+      ringLetters += `<text x="${pt.x.toFixed(1)}" y="${(pt.y + 3.2).toFixed(1)}" text-anchor="middle" font-size="9" font-family="Georgia, serif" fill="${isUsed ? pal.gold : pal.label}" font-weight="${isUsed ? 'bold' : 'normal'}" opacity="${isUsed ? 1 : 0.52}">${ch}</text>`;
+    }
+  }
+
+  let extraMotifs = "";
+  // Přírodní prvek (Symbolon Incorporare)
+  if (natureMotif === "roots") {
+    // Inspirace příkladem „Spojení s Lesem“ (str. 132): 3 kořeny dolů, 3 větve vzhůru
+    extraMotifs += `
+      <g stroke="${pal.accent}" fill="none" stroke-width="1.3" opacity="0.72">
+        <path d="M 210 56 L 210 38 M 210 46 L 196 36 M 210 46 L 224 36"/>
+        <path d="M 210 364 L 210 384 M 210 370 C 202 377, 195 381, 189 384 M 210 370 C 218 377, 225 381, 231 384"/>
+      </g>
+    `;
+  } else if (natureMotif === "spiral") {
+    extraMotifs += `<path d="M 210 210 C 214 210, 214 216, 210 216 C 203 216, 203 204, 210 204 C 221 204, 221 222, 210 222 C 196 222, 196 198, 210 198" fill="none" stroke="${pal.gold}" stroke-width="1.2" opacity="0.55"/>`;
+  } else if (natureMotif === "leaves") {
+    extraMotifs += `
+      <g stroke="${pal.accent}" fill="none" stroke-width="1.2" opacity="0.65">
+        <path d="M 54 210 C 44 202, 36 205, 34 210 C 36 215, 44 218, 54 210 Z"/>
+        <path d="M 366 210 C 376 202, 384 205, 386 210 C 384 215, 376 218, 366 210 Z"/>
+      </g>
+    `;
+  }
+
+  // Osa vůle (ze symbolu Glyf/Sigil str. 120)
+  if (optWillAxis) {
+    extraMotifs += `
+      <line x1="210" y1="54" x2="210" y2="366" stroke="${pal.gold}" stroke-width="0.95" stroke-dasharray="3,4" opacity="0.5"/>
+      <path d="M 210 210 C 194 198, 194 222, 210 210 C 226 198, 226 222, 210 210" fill="none" stroke="${pal.gold}" stroke-width="1.15" opacity="0.65"/>
+    `;
+  }
+
+  // Symbol Průvodce Nimae (aktuální fáze Měsíce nahoře/dole)
+  if (optMoon) {
+    const elong = appState.dailyInfo ? appState.dailyInfo.moon.elong : 90;
+    const rM = 11;
+    const mx = 210, my = 342;
+    const k = Math.cos(elong * DEG);
+    const s1 = elong <= 180 ? 1 : 0;
+    const s2 = elong <= 180 ? (k >= 0 ? 0 : 1) : (k >= 0 ? 1 : 0);
+    const rx = Math.abs(k) * rM;
+    extraMotifs += `
+      <circle cx="${mx}" cy="${my}" r="${rM}" fill="${pal.bg}" stroke="${pal.gold}" stroke-width="1.1" opacity="0.85"/>
+      <path d="M ${mx} ${my - rM} A ${rM} ${rM} 0 0 ${s1} ${mx} ${my + rM} A ${rx.toFixed(2)} ${rM} 0 0 ${s2} ${mx} ${my - rM} Z" fill="${pal.gold}" opacity="0.82"/>
+    `;
+  }
+
+  // Symbol Larnacha (paroží nahoře)
+  if (optAntler) {
+    extraMotifs += `
+      <g stroke="${pal.gold}" fill="none" stroke-width="1.4" stroke-linecap="round" opacity="0.78">
+        <path d="M 210 72 C 198 66, 190 54, 188 42 M 196 58 L 184 54 M 191 49 L 198 44"/>
+        <path d="M 210 72 C 222 66, 230 54, 232 42 M 224 58 L 236 54 M 229 49 L 222 44"/>
+      </g>
+    `;
+  }
+
+  const geomLayer = an && an.seed ? buildSacredGeometrySVG(an.seed, pal) : "";
+  const sigilLayer = an ? buildSigilPathSVG(an.activeChars, pathStyle, pal) : "";
+
+  svg.innerHTML = `
+    <defs>
+      <radialGradient id="sigilBgGrad" cx="50%" cy="50%" r="58%">
+        <stop offset="0%" stop-color="${pal.bgGrad1}"/>
+        <stop offset="100%" stop-color="${pal.bgGrad2}"/>
+      </radialGradient>
+      <filter id="sigilGlow" x="-20%" y="-20%" width="140%" height="140%">
+        <feGaussianBlur stdDeviation="2.2" result="blur"/>
+        <feMerge>
+          <feMergeNode in="blur"/>
+          <feMergeNode in="SourceGraphic"/>
+        </feMerge>
+      </filter>
+    </defs>
+
+    <rect width="420" height="420" rx="18" fill="url(#sigilBgGrad)"/>
+    <circle cx="${cx}" cy="${cy}" r="166" fill="none" stroke="${pal.ring}" stroke-width="1.2"/>
+    <circle cx="${cx}" cy="${cy}" r="196" fill="none" stroke="${pal.ring}" stroke-width="0.8" stroke-dasharray="2,5"/>
+
+    ${ringLetters}
+    ${geomLayer}
+    ${extraMotifs}
+    <g filter="url(#sigilGlow)">
+      ${sigilLayer}
+    </g>
+  `;
+}
+
+// =========================================================================
+// 5. UI AKTUALIZACE & EXPORT
+// =========================================================================
+function updateDisplay() {
+  const an = analyzeTokens();
+  appState.analysis = an;
+
+  const formulaText = getCurrentFormulaText();
+  const principle = an.seed ? NUM_PRINCIPLES[an.seed] : null;
+
+  document.getElementById("heroFormulaDisplay").textContent =
+    formulaText ? `Formule: „${formulaText}“` : "Zadejte text v Ríle…";
+
+  if (principle) {
+    document.getElementById("heroSeedTitle").textContent = `Semeno Sigilu: ${an.seed} — ${principle.shape}`;
+    document.getElementById("heroGeomNote").textContent = principle.lore;
+    document.getElementById("seedMeaningOut").textContent = `${an.seed}: ${principle.meaning}`;
+  } else {
+    document.getElementById("heroSeedTitle").textContent = "Žádná aktivní písmena";
+    document.getElementById("heroGeomNote").textContent = "Zadejte text nebo aktivujte alespoň jedno písmeno.";
+    document.getElementById("seedMeaningOut").textContent = "—";
+  }
+
+  document.getElementById("heroPrima").textContent =
+    an.primaLetter ? `${an.prima} (písmeno ${an.primaLetter})` : `${an.prima}`;
+  document.getElementById("heroPrimaSub").textContent =
+    an.primaLetter ? RILA_TABLE[an.primaLetter].whisper : (an.prima > 26 ? "Součet převyšuje pořadí 26" : "—");
+
+  const fPrin = an.formaSeed ? NUM_PRINCIPLES[an.formaSeed] : null;
+  document.getElementById("heroForma").textContent =
+    an.formaLetter ? `${an.formaCount} (písmeno ${an.formaLetter})` : `${an.formaCount} písmen`;
+  document.getElementById("heroFormaSub").textContent = fPrin ? fPrin.meaning : "—";
+
+  // Žetony písmen
+  const tokensEl = document.getElementById("letterTokens");
+  tokensEl.innerHTML = "";
+  appState.tokens.forEach((tok, idx) => {
+    const info = RILA_TABLE[tok.char];
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = `letter-token ${tok.active ? "" : "excluded"}`;
+    btn.innerHTML = `<span class="lt-char">${tok.char}</span><span class="lt-meta">h:${info.val} · p:${info.order}</span>`;
+    btn.title = `${tok.char}: ${info.whisper} (kliknutím zapnete/vypnete)`;
+    btn.onclick = () => {
+      appState.tokens[idx].active = !appState.tokens[idx].active;
+      updateDisplay();
+    };
+    tokensEl.appendChild(btn);
+  });
+
+  document.getElementById("activeCountBadge").textContent = `${an.activeChars.length} aktivních`;
+
+  // Hlasy Esencí
+  if (an.voces.length) {
+    document.getElementById("vocesOut").innerHTML = an.voces
+      .map(([v, cnt]) => `<strong>${v}</strong> (${cnt}×) — ${NUM_PRINCIPLES[v].meaning.split(",")[0]}`)
+      .join("<br>");
+  } else {
+    document.getElementById("vocesOut").textContent = "—";
+  }
+
+  // Šepoty Ríly (Tabulka 3)
+  const wList = document.getElementById("whispersList");
+  wList.innerHTML = an.uniqueOrder.map(ch => {
+    const info = RILA_TABLE[ch];
+    return `<li class="whisper-item"><strong>${ch}</strong> (${info.val}): ${info.whisper}</li>`;
+  }).join("");
+
+  if (appState.sourceMode === "daily" && appState.dailyInfo) {
+    const di = appState.dailyInfo;
+    const riseStr = di.sunriseToday.toLocaleTimeString("cs-CZ", { hour: "2-digit", minute: "2-digit" });
+    document.getElementById("dailyInfoNote").textContent =
+      `Lokalita: ${appState.locName} (úsvit ${riseStr}) · Aktivní Varda: ${di.monthRila} ${di.dayNum} (${di.beforeDawn ? "před dnešním úsvitem" : "po úsvitu"}) · Měsíc: ${di.moon.rila}`;
+  }
+
+  updateActivationCard();
+  renderSigilOnly();
+}
+
+function updateActivationCard() {
+  const key = document.getElementById("sigilTypeSelect").value;
+  const u = SIGIL_USAGE[key];
+  document.getElementById("sigilTypeBadge").textContent = u.label;
+  const an = appState.analysis;
+  const chant = getCurrentFormulaText() || "Esil Golril";
+
+  document.getElementById("activationGuide").innerHTML = `
+    <strong>1. Materiál (Materia Electa):</strong> ${u.mat}.<br>
+    <strong>2. Rituální čas (Kalendář Arbionu):</strong> ${u.time}.<br>
+    <strong>3. Zasvěcení (Spiritus et Vox):</strong> Po vyrytí či nakreslení glyfu v tichu vydechněte na jeho střed, třikrát tiše proneste záměr v Ríle (<em>„${escapeHtml(chant)}“</em>) a soustřeďte se na esenci čísla <strong>${an && an.seed ? an.seed : "—"}</strong>.<br>
+    <strong>4. Ukotvení:</strong> Po aktivaci pusťte lpění na výsledku – sigil noste při sobě nebo jej předejte lesu u kořenů vybraného stromu.
+  `;
+}
+
+function escapeHtml(str) {
+  return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+
+function rebuildAndRender(presetWhitelist = null) {
+  const txt = getCurrentFormulaText();
+  const method = getCurrentMethod();
+  buildTokens(txt, method, presetWhitelist);
+  updateDisplay();
+}
+
+function setSourceMode(mode) {
+  appState.sourceMode = mode;
+  document.getElementById("panelDaily").classList.toggle("hidden", mode !== "daily");
+  document.getElementById("panelCustom").classList.toggle("hidden", mode !== "custom");
+  document.getElementById("tabDailyBtn").classList.toggle("active", mode === "daily");
+  document.getElementById("tabCustomBtn").classList.toggle("active", mode === "custom");
+  document.getElementById("sourceBadge").textContent = mode === "daily" ? "Denní Varda" : "Vlastní záměr";
+  rebuildAndRender();
+}
+
+function onMethodChange() {
+  rebuildAndRender();
+}
+
+function loadBookExample(phrase, method, whitelist = null) {
+  document.getElementById("customTextInput").value = phrase;
+  document.getElementById("calcMethodCustom").value = method;
+  rebuildAndRender(whitelist);
+}
+
+function appendRilaWord(word) {
+  const inp = document.getElementById("customTextInput");
+  inp.value = inp.value.trim() ? `${inp.value.trim()} ${word}` : word;
+  rebuildAndRender();
+}
+
+function setDailyNow() {
+  const now = new Date();
+  document.getElementById("dailyDateInput").value =
+    `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+  document.getElementById("dailyTimeInput").value =
+    `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+  rebuildAndRender();
+}
+
+function downloadSvg(transparent) {
+  const orig = document.getElementById("sigilCanvas");
+  const clone = orig.cloneNode(true);
+  clone.setAttribute("xmlns", "http://www.w3.org/2000/svg");
+  if (transparent) {
+    const rect = clone.querySelector("rect");
+    if (rect) rect.remove();
+  }
+  const xml = `<?xml version="1.0" encoding="UTF-8"?>\n` + new XMLSerializer().serializeToString(clone);
+  const blob = new Blob([xml], { type: "image/svg+xml;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  const slug = normalizeLetters(getCurrentFormulaText()).slice(0, 20) || "SIGIL";
+  a.href = url;
+  a.download = `etheiea-${slug.toLowerCase()}.svg`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+}
+
+function applyTheme(themeName, rerender = false) {
+  appState.theme = themeName === "organic" ? "organic" : "forest";
+  document.body.classList.toggle("theme-organic", appState.theme === "organic");
+  const meta = document.getElementById("metaThemeColor");
+  if (meta) meta.setAttribute("content", appState.theme === "organic" ? "#10080b" : "#0e1410");
+  try { localStorage.setItem("arbion_theme_v1", appState.theme); } catch (_) {}
+  if (rerender) renderSigilOnly();
+}
+
+function toggleTheme() {
+  applyTheme(appState.theme === "organic" ? "forest" : "organic", true);
+}
+
+// Inicializace
+(function init() {
+  try {
+    const savedTheme = localStorage.getItem("arbion_theme_v1");
+    applyTheme(savedTheme === "organic" ? "organic" : "forest", false);
+  } catch (_) {}
+
+  try {
+    const rawLoc = localStorage.getItem("arbion_location_v1");
+    if (rawLoc) {
+      const loc = JSON.parse(rawLoc);
+      if (typeof loc.lat === "number" && typeof loc.lon === "number") {
+        appState.lat = loc.lat;
+        appState.lon = loc.lon;
+        appState.locName = loc.name || "Uložená poloha";
+      }
+    }
+  } catch (_) {}
+
+  document.getElementById("dailyDateInput").addEventListener("change", () => rebuildAndRender());
+  document.getElementById("dailyTimeInput").addEventListener("change", () => rebuildAndRender());
+  document.getElementById("customTextInput").addEventListener("input", () => rebuildAndRender());
+
+  setDailyNow();
+})();
+</script>
+</body>
+</html>
