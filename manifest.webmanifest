@@ -1,7 +1,8 @@
+```json
 {
   "name": "Dael-Nalun — Arbionský orloj",
   "short_name": "Dael-Nalun",
-  "description": "Arbionský mandorlový orloj, převodník času a výpočet Indexu Průlomu (Arith-Kana).",
+  "description": "Arbionský orloj, převodník času, praxe období a výpočet Indexu Průlomu (Arith-Kana).",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
@@ -17,3 +18,4 @@
     }
   ]
 }
+```

@@ -1,4 +1,5 @@
-const CACHE_NAME = "dael-nalun-v3";
+```js
+const CACHE_NAME = "dael-nalun-v2";
 const ASSETS = [
   "./",
   "./index.html",
@@ -40,3 +41,4 @@ self.addEventListener("fetch", (event) => {
       )
   );
 });
+```
