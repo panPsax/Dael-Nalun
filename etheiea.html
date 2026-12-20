@@ -663,14 +663,14 @@
 
       <div class="grid-3">
         <div>
-          <label for="sigilTypeSelect">Účel sigilu (aplikace)</label>
-          <select id="sigilTypeSelect" onchange="updateActivationCard()">
+          <label for="sigilTypeSelect">Účel sigilu (tvar pečeti)</label>
+          <select id="sigilTypeSelect" onchange="onSigilTypeChange()">
             <option value="personae">Osobní sigil (Sigillum Personae)</option>
-            <option value="daesen">Ochranný glyf (Glyphum Daesen)</option>
-            <option value="orbis">Meditační mandala (Orbis Contemplativus)</option>
-            <option value="locus">Značka Místa Síly (Signum Loci Potentiae)</option>
-            <option value="rituale">Rituální sigil (Sigillum Rituale)</option>
-            <option value="somnii">Snový sigil (Sigillum Somnii)</option>
+            <option value="daesen">Ochranný glyf (Štít · Daesen)</option>
+            <option value="orbis">Meditační mandala (Rozeta · Orbis)</option>
+            <option value="locus">Značka Místa Síly (Kosočtverec)</option>
+            <option value="rituale">Rituální sigil (4 světové strany)</option>
+            <option value="somnii">Snový sigil (Přerušovaný prstenec)</option>
           </select>
         </div>
         <div>
@@ -1023,8 +1023,69 @@ function polar(cx, cy, r, angleRad) {
   return { x: cx + r * Math.cos(angleRad), y: cy + r * Math.sin(angleRad) };
 }
 
+function buildSigilTypeFrameSVG(sigilType, pal) {
+  const cx = 210, cy = 210;
+  let f = "";
+
+  switch (sigilType) {
+    case "daesen":
+      f += `<path d="M 210 56 C 266 64, 326 76, 338 96 C 344 202, 310 304, 210 364 C 110 304, 76 202, 82 96 C 94 76, 154 64, 210 56 Z" fill="none" stroke="${pal.frame}" stroke-width="2.2" stroke-linejoin="round" opacity="0.88"/>`;
+      f += `<path d="M 210 64 C 262 72, 318 82, 329 101 C 334 200, 302 296, 210 353 C 118 296, 86 200, 91 101 C 102 82, 158 72, 210 64 Z" fill="none" stroke="${pal.frame}" stroke-width="0.95" opacity="0.46"/>`;
+      break;
+
+    case "orbis": {
+      f += `<circle cx="${cx}" cy="${cy}" r="154" fill="none" stroke="${pal.frame}" stroke-width="1.5" opacity="0.82"/>`;
+      f += `<circle cx="${cx}" cy="${cy}" r="138" fill="none" stroke="${pal.frame}" stroke-width="1" stroke-dasharray="3,4" opacity="0.58"/>`;
+      let petals = "";
+      for (let k = 0; k < 12; k++) {
+        const a0 = k * (Math.PI / 6);
+        const a1 = (k + 1) * (Math.PI / 6);
+        const aMid = (a0 + a1) / 2;
+        const p0 = polar(cx, cy, 138, a0);
+        const pm = polar(cx, cy, 165, aMid);
+        const p1 = polar(cx, cy, 138, a1);
+        petals += `<path d="M ${p0.x.toFixed(1)} ${p0.y.toFixed(1)} Q ${pm.x.toFixed(1)} ${pm.y.toFixed(1)} ${p1.x.toFixed(1)} ${p1.y.toFixed(1)}" fill="none" stroke="${pal.frame}" stroke-width="1.35" opacity="0.72"/>`;
+      }
+      f += petals;
+      break;
+    }
+
+    case "locus":
+      f += `<polygon points="210,56 364,210 210,364 56,210" fill="none" stroke="${pal.frame}" stroke-width="2.1" stroke-linejoin="round" opacity="0.88"/>`;
+      f += `<polygon points="210,68 352,210 210,352 68,210" fill="none" stroke="${pal.frame}" stroke-width="0.95" opacity="0.48"/>`;
+      f += `<circle cx="${cx}" cy="${cy}" r="3.6" fill="${pal.gold}" opacity="0.85"/>`;
+      break;
+
+    case "rituale":
+      f += `<circle cx="${cx}" cy="${cy}" r="154" fill="none" stroke="${pal.frame}" stroke-width="1.8" opacity="0.84"/>`;
+      [
+        [210, 56],
+        [364, 210],
+        [210, 364],
+        [56, 210]
+      ].forEach(([dx, dy]) => {
+        f += `<circle data-frame-dot="1" cx="${dx}" cy="${dy}" r="5.2" fill="${pal.bg}" stroke="${pal.frame}" stroke-width="2"/>`;
+      });
+      break;
+
+    case "somnii":
+      f += `<circle cx="${cx}" cy="${cy}" r="154" fill="none" stroke="${pal.frame}" stroke-width="1.65" stroke-dasharray="28,14" stroke-linecap="round" opacity="0.82"/>`;
+      f += `<circle cx="${cx}" cy="${cy}" r="144" fill="none" stroke="${pal.frame}" stroke-width="0.85" stroke-dasharray="4,8" opacity="0.5"/>`;
+      f += `<path d="M 142 326 Q 210 374 278 326" fill="none" stroke="${pal.frame}" stroke-width="1.5" stroke-linecap="round" opacity="0.72"/>`;
+      break;
+
+    case "personae":
+    default:
+      f += `<circle cx="${cx}" cy="${cy}" r="154" fill="none" stroke="${pal.frame}" stroke-width="1.35" opacity="0.72"/>`;
+      f += `<circle cx="${cx}" cy="${cy}" r="159" fill="none" stroke="${pal.frame}" stroke-width="0.75" stroke-dasharray="5,5" opacity="0.45"/>`;
+      break;
+  }
+
+  return f;
+}
+
 function buildSacredGeometrySVG(seed, pal) {
-  const cx = 210, cy = 210, R = 148;
+  const cx = 210, cy = 210, R = 142;
   let g = "";
 
   switch (seed) {
@@ -1034,9 +1095,9 @@ function buildSacredGeometrySVG(seed, pal) {
       g += `<circle cx="${cx}" cy="${cy}" r="4.5" fill="${pal.gold}"/>`;
       break;
     case 2:
-      g += `<circle cx="${cx}" cy="${cy - 42}" r="96" fill="none" stroke="${pal.geom}" stroke-width="1.35"/>`;
-      g += `<circle cx="${cx}" cy="${cy + 42}" r="96" fill="none" stroke="${pal.geom}" stroke-width="1.35"/>`;
-      g += `<ellipse cx="${cx}" cy="${cy}" rx="68" ry="${R}" fill="none" stroke="${pal.geomSoft}" stroke-width="1" stroke-dasharray="4,4"/>`;
+      g += `<circle cx="${cx}" cy="${cy - 40}" r="92" fill="none" stroke="${pal.geom}" stroke-width="1.35"/>`;
+      g += `<circle cx="${cx}" cy="${cy + 40}" r="92" fill="none" stroke="${pal.geom}" stroke-width="1.35"/>`;
+      g += `<ellipse cx="${cx}" cy="${cy}" rx="65" ry="${R}" fill="none" stroke="${pal.geomSoft}" stroke-width="1" stroke-dasharray="4,4"/>`;
       break;
     case 3: {
       const pts = [0, 1, 2].map(k => polar(cx, cy, R, -Math.PI / 2 + k * (2 * Math.PI / 3)));
@@ -1072,7 +1133,7 @@ function buildSacredGeometrySVG(seed, pal) {
       const pts = Array.from({ length: 7 }, (_, k) => polar(cx, cy, R, -Math.PI / 2 + k * (2 * Math.PI / 7)));
       const star = Array.from({ length: 7 }, (_, k) => pts[(k * 3) % 7]);
       g += `<polygon points="${star.map(p => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(" ")}" fill="none" stroke="${pal.geom}" stroke-width="1.35"/>`;
-      [112, 82, 52].forEach((rr, idx) => {
+      [108, 78, 48].forEach((rr, idx) => {
         g += `<circle cx="${cx}" cy="${cy}" r="${rr}" fill="none" stroke="${pal.geomSoft}" stroke-width="0.95" stroke-dasharray="${18 + idx * 6},7"/>`;
       });
       break;
@@ -1104,6 +1165,47 @@ function buildSacredGeometrySVG(seed, pal) {
   return g;
 }
 
+function buildNatureMotifSVG(natureMotif, pal) {
+  const cx = 210, cy = 210;
+  let m = "";
+
+  if (natureMotif === "roots") {
+    m += `
+      <g stroke="${pal.accent}" fill="none" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" opacity="0.92">
+        <path d="M 210 74 L 210 24 M 210 56 L 176 30 M 210 56 L 244 30 M 192 43 L 188 26 M 228 43 L 232 26"/>
+        <path d="M 210 346 L 210 396 M 210 360 C 194 374, 180 384, 166 392 M 210 360 C 226 374, 240 384, 254 392 M 188 378 C 183 388, 177 394, 172 399 M 232 378 C 237 388, 243 394, 248 399"/>
+      </g>
+    `;
+  } else if (natureMotif === "spiral") {
+    let sp = `M ${cx} ${cy}`;
+    const maxA = Math.PI * 8;
+    for (let a = 0; a <= maxA; a += 0.14) {
+      const sr = (a / maxA) * 130;
+      const p = polar(cx, cy, sr, a - Math.PI / 2);
+      sp += ` L ${p.x.toFixed(1)} ${p.y.toFixed(1)}`;
+    }
+    m += `<path d="${sp}" fill="none" stroke="${pal.accent}" stroke-width="1.65" stroke-linecap="round" opacity="0.62"/>`;
+  } else if (natureMotif === "leaves") {
+    const anglesDeg = [-45, 45, 135, 225];
+    m += `<g stroke="${pal.accent}" fill="${pal.accentSoft}" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" opacity="0.9">`;
+    anglesDeg.forEach(deg => {
+      const rad = deg * DEG;
+      const base = polar(cx, cy, 124, rad);
+      const degSvg = deg + 90;
+      m += `
+        <g transform="translate(${base.x.toFixed(1)}, ${base.y.toFixed(1)}) rotate(${degSvg})">
+          <path d="M 0 0 C -11 -12, -10 -28, 0 -38 C 10 -28, 11 -12, 0 0 Z"/>
+          <line x1="0" y1="-3" x2="0" y2="-33" stroke-width="1.1"/>
+          <path d="M 0 -13 L -5 -19 M 0 -13 L 5 -19 M 0 -22 L -4 -27 M 0 -22 L 4 -27" fill="none" stroke-width="0.95"/>
+        </g>
+      `;
+    });
+    m += `</g>`;
+  }
+
+  return m;
+}
+
 function buildSigilPathSVG(chars, pathStyle, pal) {
   if (!chars.length) return "";
   const cx = 210, cy = 210;
@@ -1111,7 +1213,7 @@ function buildSigilPathSVG(chars, pathStyle, pal) {
   const nodes = chars.map((ch, idx) => {
     const info = RILA_TABLE[ch];
     const angle = ((info.order - 1) / 26) * Math.PI * 2 - Math.PI / 2;
-    const radius = 50 + info.val * 8.2 + (idx % 2 === 0 ? 0 : 2);
+    const radius = 48 + info.val * 8.0 + (idx % 2 === 0 ? 0 : 2);
     return { ...polar(cx, cy, radius, angle), ch, order: info.order };
   });
 
@@ -1186,11 +1288,13 @@ function renderSigilOnly() {
     bgGrad2: "#0d0608",
     ring: "rgba(223,156,118,0.34)",
     tick: "rgba(224,130,143,0.35)",
+    frame: "#df9c76",
     geom: "rgba(224,130,143,0.58)",
     geomSoft: "rgba(223,156,118,0.28)",
     sigil: "#ffe7da",
     gold: "#df9c76",
     accent: "#e0828f",
+    accentSoft: "rgba(224,130,143,0.12)",
     label: "#b09198"
   } : {
     bg: "#0b100d",
@@ -1198,11 +1302,13 @@ function renderSigilOnly() {
     bgGrad2: "#0b100d",
     ring: "rgba(212,166,86,0.35)",
     tick: "rgba(126,194,143,0.34)",
+    frame: "#d4a656",
     geom: "rgba(90,143,105,0.72)",
     geomSoft: "rgba(212,166,86,0.28)",
     sigil: "#f5dfac",
     gold: "#d4a656",
     accent: "#7ec28f",
+    accentSoft: "rgba(126,194,143,0.12)",
     label: "#98a396"
   };
 
@@ -1213,6 +1319,7 @@ function renderSigilOnly() {
   const optWillAxis = document.getElementById("optWillAxis").checked;
   const optMoon = document.getElementById("optMoonMotif").checked;
   const optAntler = document.getElementById("optAntlerMotif").checked;
+  const sigilType = document.getElementById("sigilTypeSelect").value;
   const pathStyle = document.getElementById("pathStyleSelect").value;
   const natureMotif = document.getElementById("natureMotifSelect").value;
 
@@ -1236,51 +1343,36 @@ function renderSigilOnly() {
     }
   }
 
-  let extraMotifs = "";
-  if (natureMotif === "roots") {
-    extraMotifs += `
-      <g stroke="${pal.accent}" fill="none" stroke-width="1.3" opacity="0.72">
-        <path d="M 210 56 L 210 38 M 210 46 L 196 36 M 210 46 L 224 36"/>
-        <path d="M 210 364 L 210 384 M 210 370 C 202 377, 195 381, 189 384 M 210 370 C 218 377, 225 381, 231 384"/>
-      </g>
-    `;
-  } else if (natureMotif === "spiral") {
-    extraMotifs += `<path d="M 210 210 C 214 210, 214 216, 210 216 C 203 216, 203 204, 210 204 C 221 204, 221 222, 210 222 C 196 222, 196 198, 210 198" fill="none" stroke="${pal.gold}" stroke-width="1.2" opacity="0.55"/>`;
-  } else if (natureMotif === "leaves") {
-    extraMotifs += `
-      <g stroke="${pal.accent}" fill="none" stroke-width="1.2" opacity="0.65">
-        <path d="M 54 210 C 44 202, 36 205, 34 210 C 36 215, 44 218, 54 210 Z"/>
-        <path d="M 366 210 C 376 202, 384 205, 386 210 C 384 215, 376 218, 366 210 Z"/>
-      </g>
-    `;
-  }
+  const typeFrameLayer = buildSigilTypeFrameSVG(sigilType, pal);
+  const natureLayer = buildNatureMotifSVG(natureMotif, pal);
 
+  let extraMotifs = "";
   if (optWillAxis) {
     extraMotifs += `
-      <line x1="210" y1="54" x2="210" y2="366" stroke="${pal.gold}" stroke-width="0.95" stroke-dasharray="3,4" opacity="0.5"/>
-      <path d="M 210 210 C 194 198, 194 222, 210 210 C 226 198, 226 222, 210 210" fill="none" stroke="${pal.gold}" stroke-width="1.15" opacity="0.65"/>
+      <line x1="210" y1="58" x2="210" y2="362" stroke="${pal.gold}" stroke-width="1" stroke-dasharray="3,4" opacity="0.54"/>
+      <path d="M 210 210 C 192 197, 192 223, 210 210 C 228 197, 228 223, 210 210" fill="none" stroke="${pal.gold}" stroke-width="1.25" opacity="0.72"/>
     `;
   }
 
   if (optMoon) {
     const elong = appState.dailyInfo ? appState.dailyInfo.moon.elong : 90;
-    const rM = 11;
-    const mx = 210, my = 342;
+    const rM = 11.5;
+    const mx = 210, my = 328;
     const k = Math.cos(elong * DEG);
     const s1 = elong <= 180 ? 1 : 0;
     const s2 = elong <= 180 ? (k >= 0 ? 0 : 1) : (k >= 0 ? 1 : 0);
     const rx = Math.abs(k) * rM;
     extraMotifs += `
-      <circle data-moon-bg="1" cx="${mx}" cy="${my}" r="${rM}" fill="${pal.bg}" stroke="${pal.gold}" stroke-width="1.1" opacity="0.85"/>
-      <path d="M ${mx} ${my - rM} A ${rM} ${rM} 0 0 ${s1} ${mx} ${my + rM} A ${rx.toFixed(2)} ${rM} 0 0 ${s2} ${mx} ${my - rM} Z" fill="${pal.gold}" opacity="0.82"/>
+      <circle data-moon-bg="1" cx="${mx}" cy="${my}" r="${rM}" fill="${pal.bg}" stroke="${pal.gold}" stroke-width="1.2" opacity="0.88"/>
+      <path d="M ${mx} ${my - rM} A ${rM} ${rM} 0 0 ${s1} ${mx} ${my + rM} A ${rx.toFixed(2)} ${rM} 0 0 ${s2} ${mx} ${my - rM} Z" fill="${pal.gold}" opacity="0.85"/>
     `;
   }
 
   if (optAntler) {
     extraMotifs += `
-      <g stroke="${pal.gold}" fill="none" stroke-width="1.4" stroke-linecap="round" opacity="0.78">
-        <path d="M 210 72 C 198 66, 190 54, 188 42 M 196 58 L 184 54 M 191 49 L 198 44"/>
-        <path d="M 210 72 C 222 66, 230 54, 232 42 M 224 58 L 236 54 M 229 49 L 222 44"/>
+      <g stroke="${pal.gold}" fill="none" stroke-width="1.75" stroke-linecap="round" opacity="0.88">
+        <path d="M 210 92 C 195 86, 184 72, 182 58 M 192 76 L 177 71 M 186 66 L 195 60"/>
+        <path d="M 210 92 C 225 86, 236 72, 238 58 M 228 76 L 243 71 M 234 66 L 225 60"/>
       </g>
     `;
   }
@@ -1306,6 +1398,8 @@ function renderSigilOnly() {
     <rect width="420" height="420" rx="18" fill="url(#sigilBgGrad)"/>
     ${ringLayer}
     ${geomLayer}
+    ${typeFrameLayer}
+    ${natureLayer}
     ${extraMotifs}
     <g filter="url(#sigilGlow)">
       ${sigilLayer}
@@ -1389,6 +1483,11 @@ function updateDisplay() {
   renderSigilOnly();
 }
 
+function onSigilTypeChange() {
+  updateActivationCard();
+  renderSigilOnly();
+}
+
 function updateActivationCard() {
   const key = document.getElementById("sigilTypeSelect").value;
   const u = SIGIL_USAGE[key];
@@ -1457,10 +1556,9 @@ function downloadSvg(transparent) {
   if (transparent) {
     const rect = clone.querySelector("rect");
     if (rect) rect.remove();
-    const startNode = clone.querySelector('[data-start-node="1"]');
-    if (startNode) startNode.setAttribute("fill", "none");
-    const moonBg = clone.querySelector('[data-moon-bg="1"]');
-    if (moonBg) moonBg.setAttribute("fill", "none");
+    clone.querySelectorAll('[data-start-node="1"], [data-moon-bg="1"], [data-frame-dot="1"]').forEach(el => {
+      el.setAttribute("fill", "none");
+    });
   }
   const xml = `<?xml version="1.0" encoding="UTF-8"?>\n` + new XMLSerializer().serializeToString(clone);
   const blob = new Blob([xml], { type: "image/svg+xml;charset=utf-8" });
