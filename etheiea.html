@@ -80,6 +80,8 @@
       border-radius: 999px;
       background: rgba(18, 26, 21, 0.8);
       border: 1px solid var(--border);
+      flex-wrap: wrap;
+      justify-content: center;
     }
     body.theme-organic .header-nav {
       background: rgba(21, 11, 15, 0.85);
@@ -502,6 +504,7 @@
     <nav class="header-nav" aria-label="Nástroje Arbionu">
       <a href="./index.html" class="nav-pill">Dael-Nalun (Orloj)</a>
       <a href="./etheiea.html" class="nav-pill active">Etheiea (Glyfy)</a>
+      <a href="./mapa.html" class="nav-pill">Mapa (Zápisník)</a>
     </nav>
     <button type="button" class="theme-toggle" id="themeToggleBtn" onclick="toggleTheme()" aria-label="Přepnout vizuální režim" title="Přepnout vizuální podobu (Lesní / Organická)">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
@@ -1629,6 +1632,9 @@ if ("serviceWorker" in navigator) {
         const pf = JSON.parse(rawPrefill);
         if (pf.date && /^\d{4}-\d{2}-\d{2}$/.test(pf.date)) prefillDate = pf.date;
         if (pf.time && /^\d{2}:\d{2}$/.test(pf.time)) prefillTime = pf.time;
+        if (pf.sigilType && SIGIL_USAGE[pf.sigilType]) {
+          document.getElementById("sigilTypeSelect").value = pf.sigilType;
+        }
         localStorage.removeItem("arbion_etheiea_prefill_v1");
       }
     }
