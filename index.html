@@ -55,7 +55,7 @@
 
     header {
       text-align: center;
-      padding: 16px 16px 8px;
+      padding: 14px 16px 10px;
       border-bottom: 1px solid var(--border);
       background: rgba(11, 16, 13, 0.85);
       backdrop-filter: blur(8px);
@@ -71,6 +71,41 @@
       max-width: 1120px;
       margin: 0 auto;
       position: relative;
+      padding: 0 38px;
+    }
+
+    .header-nav {
+      display: inline-flex;
+      gap: 6px;
+      margin-top: 8px;
+      padding: 3px;
+      border-radius: 999px;
+      background: rgba(18, 26, 21, 0.8);
+      border: 1px solid var(--border);
+    }
+    body.theme-organic .header-nav {
+      background: rgba(21, 11, 15, 0.85);
+    }
+    .nav-pill {
+      display: inline-block;
+      padding: 3px 12px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      text-decoration: none;
+      color: var(--muted);
+      transition: background 0.15s, color 0.15s;
+    }
+    .nav-pill:hover {
+      color: var(--text);
+    }
+    .nav-pill.active {
+      background: var(--gold-soft);
+      color: var(--gold);
+      border: 1px solid rgba(212, 166, 86, 0.35);
+    }
+    body.theme-organic .nav-pill.active {
+      border-color: rgba(223, 156, 118, 0.38);
     }
 
     .theme-toggle {
@@ -133,7 +168,7 @@
       }
       .orloj-column {
         position: sticky;
-        top: 82px;
+        top: 108px;
       }
     }
 
@@ -312,7 +347,7 @@
       margin-bottom: 4px;
     }
 
-    input, select, button {
+    input, select, button, textarea {
       font-family: var(--font-sans);
       font-size: 0.92rem;
       border-radius: 8px;
@@ -324,8 +359,14 @@
     }
     body.theme-organic input,
     body.theme-organic select,
-    body.theme-organic button {
+    body.theme-organic button,
+    body.theme-organic textarea {
       background: #10080b;
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 68px;
     }
 
     input[type="range"] {
@@ -618,6 +659,41 @@
       margin-top: 3px;
     }
 
+    .notes-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 10px;
+      max-height: 280px;
+      overflow-y: auto;
+    }
+    .note-item {
+      background: var(--bg-card-2);
+      border: 1px solid rgba(42, 58, 46, 0.7);
+      border-radius: 9px;
+      padding: 8px 10px;
+      font-size: 0.82rem;
+    }
+    body.theme-organic .note-item {
+      border-color: rgba(66, 35, 45, 0.78);
+    }
+    .note-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      font-size: 0.74rem;
+      color: var(--gold);
+      margin-bottom: 4px;
+    }
+    .note-del {
+      width: auto;
+      padding: 1px 7px;
+      font-size: 0.72rem;
+      border-radius: 5px;
+      flex-shrink: 0;
+    }
+
     .muted-note {
       font-size: 0.78rem;
       color: var(--muted);
@@ -632,6 +708,10 @@
   <div class="header-inner">
     <h1>Dael-Nalun</h1>
     <div class="subtitle" id="headerSubtitle">—</div>
+    <nav class="header-nav" aria-label="Nástroje Arbionu">
+      <a href="./index.html" class="nav-pill active">Dael-Nalun (Orloj)</a>
+      <a href="./etheiea.html" class="nav-pill" onclick="saveLocationState()">Etheiea (Glyfy)</a>
+    </nav>
     <button type="button" class="theme-toggle" id="themeToggleBtn" onclick="toggleTheme()" aria-label="Přepnout vizuální režim" title="Přepnout vizuální podobu (Lesní / Organická)">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
         <path d="M12 2.5 C7.5 6.8 6.5 17.2 12 21.5 C17.5 17.2 16.5 6.8 12 2.5 Z"/>
@@ -686,8 +766,8 @@
       </h2>
 
       <div class="tabs">
-        <button class="tab-btn active" id="tabGregBtn" onclick="switchTab('greg')">Gregoriánský → Arbion</button>
-        <button class="tab-btn" id="tabArbBtn" onclick="switchTab('arb')">Arbion → Gregoriánský</button>
+        <button type="button" class="tab-btn active" id="tabGregBtn" onclick="switchTab('greg')">Gregoriánský → Arbion</button>
+        <button type="button" class="tab-btn" id="tabArbBtn" onclick="switchTab('arb')">Arbion → Gregoriánský</button>
       </div>
 
       <div id="tabGreg">
@@ -702,7 +782,7 @@
           </div>
         </div>
         <div class="btn-row">
-          <button class="primary" onclick="setNow()">Nyní (reálný čas)</button>
+          <button type="button" class="primary" onclick="setNow()">Nyní (reálný čas)</button>
         </div>
       </div>
 
@@ -722,7 +802,7 @@
           </div>
         </div>
         <div class="btn-row">
-          <button class="primary" onclick="applyArbionInput()">Převést na Gregoriánský</button>
+          <button type="button" class="primary" onclick="applyArbionInput()">Převést na Gregoriánský</button>
         </div>
       </div>
 
@@ -766,6 +846,10 @@
       <div class="stat-box" style="margin-top:10px;">
         <div class="stat-label">Vliv dlouhých cyklů &amp; fáze Měsíce</div>
         <div class="stat-sub" id="periodCyclesNote" style="color:var(--text);">—</div>
+      </div>
+
+      <div class="btn-row">
+        <button type="button" onclick="openInEtheiea()">Vytvořit sigil této Vardy v Etheiea →</button>
       </div>
     </div>
 
@@ -887,27 +971,37 @@
       <div class="muted-note" id="weatherStatus">Načítání meteorologických dat…</div>
     </div>
 
-    <!-- FENOLOGICKÉ ZÁZNAMY -->
+    <!-- FENOLOGICKÉ ZÁZNAMY & LESNÍ ZÁPISNÍK -->
     <div class="card">
       <h2>
-        <span>Osobní fenologické svátky (lokální paměť)</span>
-        <span class="badge">Offline zápis</span>
+        <span>Lesní zápisník &amp; Fenologické svátky</span>
+        <span class="badge">Offline paměť</span>
       </h2>
       <div class="grid-2">
         <div class="stat-box">
           <div class="stat-label">Vien-Taraen (první lesní květ)</div>
           <div class="stat-val" id="phenoFlowerVal">Nezaznamenáno</div>
           <div class="btn-row">
-            <button onclick="logPheno('flower')">Zapsat pro vybrané datum</button>
+            <button type="button" onclick="logPheno('flower')">Zapsat pro vybrané datum</button>
           </div>
         </div>
         <div class="stat-box">
           <div class="stat-label">Larnach-Ébrin (poslední list dubu)</div>
           <div class="stat-val" id="phenoLeafVal">Nezaznamenáno</div>
           <div class="btn-row">
-            <button onclick="logPheno('leaf')">Zapsat pro vybrané datum</button>
+            <button type="button" onclick="logPheno('leaf')">Zapsat pro vybrané datum</button>
           </div>
         </div>
+      </div>
+
+      <div style="margin-top:12px;">
+        <label for="noteInput">Nový terénní záznam (uloží se k vybrané Vardě, lokalitě a Indexu Průlomu)</label>
+        <textarea id="noteInput" placeholder="Pozorování proudění, Znamení, stav porostu či snový záznam…"></textarea>
+        <div class="btn-row">
+          <button type="button" class="primary" onclick="addNote()">Uložit záznam</button>
+          <button type="button" onclick="exportNotesMd()">Exportovat zápisník (.md)</button>
+        </div>
+        <div id="notesList" class="notes-list"></div>
       </div>
     </div>
 
@@ -1096,35 +1190,39 @@ function numToRila(n) {
 }
 
 const PRESET_PLACES = [
-  { id: "breznice", group: "Arbion", name: "Březnice", lat: 49.5576, lon: 13.9506, defaultTerrain: "forest" },
-  { id: "likovka", group: "Arbion", name: "Bratronice – Likovka / Kovašínské louky", lat: 49.3631, lon: 13.8556, defaultTerrain: "wetland" },
-  { id: "hojna-voda", group: "Arbion", name: "Hojná Voda (kostel sv. Anny)", lat: 48.7261, lon: 14.7246, defaultTerrain: "forest" },
-  { id: "kravi-hora", group: "Arbion", name: "Kraví hora (Hohenstein)", lat: 48.7302, lon: 14.7197, defaultTerrain: "ridge" },
-  { id: "svata-hora", group: "Arbion", name: "Svatá Hora u Příbrami", lat: 49.6850, lon: 14.0176, defaultTerrain: "ridge" },
-  { id: "sobeslav", group: "Arbion", name: "Soběslav (Blata)", lat: 49.2599, lon: 14.7186, defaultTerrain: "wetland" },
-  { id: "habr", group: "Arbion", name: "Golčův Jeníkov (Habr)", lat: 49.8156, lon: 15.4769, defaultTerrain: "forest" },
-  { id: "bezdez", group: "Arbion", name: "Hrad Bezděz", lat: 50.5390, lon: 14.7197, defaultTerrain: "ridge" },
-  { id: "blatna", group: "Města", name: "Blatná", lat: 49.4249, lon: 13.8822 },
-  { id: "strakonice", group: "Města", name: "Strakonice", lat: 49.2614, lon: 13.9024 },
-  { id: "tabor", group: "Města", name: "Tábor", lat: 49.4144, lon: 14.6578 },
-  { id: "budejovice", group: "Města", name: "České Budějovice", lat: 48.9745, lon: 14.4743 },
-  { id: "praha", group: "Města", name: "Praha", lat: 50.0755, lon: 14.4378 },
-  { id: "brno", group: "Města", name: "Brno", lat: 49.1951, lon: 16.6068 },
-  { id: "plzen", group: "Města", name: "Plzeň", lat: 49.7384, lon: 13.3736 },
-  { id: "olomouc", group: "Města", name: "Olomouc", lat: 49.5938, lon: 17.2509 },
-  { id: "hradec", group: "Města", name: "Hradec Králové", lat: 50.2104, lon: 15.8252 },
-  { id: "jihlava", group: "Města", name: "Jihlava", lat: 49.3961, lon: 15.5912 },
-  { id: "liberec", group: "Města", name: "Liberec", lat: 50.7663, lon: 15.0543 },
-  { id: "ostrava", group: "Města", name: "Ostrava", lat: 49.8209, lon: 18.2625 },
-  { id: "pardubice", group: "Města", name: "Pardubice", lat: 50.0343, lon: 15.7812 },
-  { id: "kvary", group: "Města", name: "Karlovy Vary", lat: 50.2319, lon: 12.8712 },
-  { id: "zlin", group: "Města", name: "Zlín", lat: 49.2244, lon: 17.6628 }
+  { id: "breznice", group: "Arbion", name: "Březnice", lat: 49.5576, lon: 13.9506, defaultTerrain: "forest", defaultM: 5 },
+  { id: "likovka", group: "Arbion", name: "Bratronice – Likovka / Kovašínské louky", lat: 49.3631, lon: 13.8556, defaultTerrain: "wetland", defaultM: 8 },
+  { id: "ptaci-rokle", group: "Arbion", name: "Ptačí rokle (Polesí Bratronice, odd. 44 a₂)", lat: 49.3535, lon: 13.8680, defaultTerrain: "forest", defaultM: 9 },
+  { id: "bozi-kameny", group: "Arbion", name: "Boží kameny u Strakonic", lat: 49.2358, lon: 13.7806, defaultTerrain: "forest", defaultM: 8 },
+  { id: "hojna-voda", group: "Arbion", name: "Hojná Voda (kostel sv. Anny)", lat: 48.7261, lon: 14.7246, defaultTerrain: "forest", defaultM: 8 },
+  { id: "kravi-hora", group: "Arbion", name: "Kraví hora (Hohenstein)", lat: 48.7302, lon: 14.7197, defaultTerrain: "ridge", defaultM: 8 },
+  { id: "svata-hora", group: "Arbion", name: "Svatá Hora u Příbrami", lat: 49.6850, lon: 14.0176, defaultTerrain: "ridge", defaultM: 6 },
+  { id: "sobeslav", group: "Arbion", name: "Soběslav (Blata)", lat: 49.2599, lon: 14.7186, defaultTerrain: "wetland", defaultM: 7 },
+  { id: "habr", group: "Arbion", name: "Golčův Jeníkov (Habr)", lat: 49.8156, lon: 15.4769, defaultTerrain: "forest", defaultM: 6 },
+  { id: "certova-brazda", group: "Arbion", name: "Čertova brázda (Sázava)", lat: 49.8722, lon: 14.8975, defaultTerrain: "forest", defaultM: 8 },
+  { id: "bezdez", group: "Arbion", name: "Hrad Bezděz", lat: 50.5390, lon: 14.7197, defaultTerrain: "ridge", defaultM: 7 },
+  { id: "blatna", group: "Města", name: "Blatná", lat: 49.4249, lon: 13.8822, defaultM: 3 },
+  { id: "strakonice", group: "Města", name: "Strakonice", lat: 49.2614, lon: 13.9024, defaultM: 3 },
+  { id: "tabor", group: "Města", name: "Tábor", lat: 49.4144, lon: 14.6578, defaultM: 3 },
+  { id: "budejovice", group: "Města", name: "České Budějovice", lat: 48.9745, lon: 14.4743, defaultM: 2 },
+  { id: "praha", group: "Města", name: "Praha", lat: 50.0755, lon: 14.4378, defaultM: 2 },
+  { id: "brno", group: "Města", name: "Brno", lat: 49.1951, lon: 16.6068, defaultM: 2 },
+  { id: "plzen", group: "Města", name: "Plzeň", lat: 49.7384, lon: 13.3736, defaultM: 2 },
+  { id: "olomouc", group: "Města", name: "Olomouc", lat: 49.5938, lon: 17.2509, defaultM: 2 },
+  { id: "hradec", group: "Města", name: "Hradec Králové", lat: 50.2104, lon: 15.8252, defaultM: 2 },
+  { id: "jihlava", group: "Města", name: "Jihlava", lat: 49.3961, lon: 15.5912, defaultM: 3 },
+  { id: "liberec", group: "Města", name: "Liberec", lat: 50.7663, lon: 15.0543, defaultM: 3 },
+  { id: "ostrava", group: "Města", name: "Ostrava", lat: 49.8209, lon: 18.2625, defaultM: 2 },
+  { id: "pardubice", group: "Města", name: "Pardubice", lat: 50.0343, lon: 15.7812, defaultM: 2 },
+  { id: "kvary", group: "Města", name: "Karlovy Vary", lat: 50.2319, lon: 12.8712, defaultM: 3 },
+  { id: "zlin", group: "Města", name: "Zlín", lat: 49.2244, lon: 17.6628, defaultM: 3 }
 ];
 
 const EPOCH_YEAR = 1612;
 const INITIAL_LOCATION = { lat: 49.5576, lon: 13.9506, name: "Březnice", terrain: "forest" };
 const LOC_STORAGE_KEY = "arbion_location_v1";
 const THEME_STORAGE_KEY = "arbion_theme_v1";
+const NOTES_STORAGE_KEY = "arbion_notes_v1";
 
 let state = {
   lat: INITIAL_LOCATION.lat,
@@ -1438,12 +1536,21 @@ function getLongCycles(arbStartYear) {
 
 function checkKyriavarNewMoonInYear(arbStartYear) {
   const endY = arbStartYear + 1;
-  let prevElong = getMoonEcliptic(new Date(Date.UTC(endY, 11, 15, 12, 0))).lon - getSunLongitude(new Date(Date.UTC(endY, 11, 15, 12, 0)));
-  prevElong = mod360(prevElong);
-  for (let d = 16; d <= 20; d++) {
-    const dtTest = new Date(Date.UTC(endY, 11, d, 12, 0));
-    const curElong = mod360(getMoonEcliptic(dtTest).lon - getSunLongitude(dtTest));
-    if (prevElong > 300 && curElong < 60) return d;
+  const startSun = getSunTimesForUTCDate(endY, 11, 16, state.lat, state.lon).sunrise;
+  const endSun = getSunTimesForUTCDate(endY, 11, 21, state.lat, state.lon).sunrise;
+  const stepMs = 2 * 3600 * 1000;
+
+  let t = startSun.getTime();
+  let prevDt = new Date(t);
+  let prevElong = mod360(getMoonEcliptic(prevDt).lon - getSunLongitude(prevDt));
+
+  while (t < endSun.getTime()) {
+    t += stepMs;
+    const curDt = new Date(Math.min(t, endSun.getTime()));
+    const curElong = mod360(getMoonEcliptic(curDt).lon - getSunLongitude(curDt));
+    if (prevElong > 300 && curElong < 60) {
+      return curDt.getDate();
+    }
     prevElong = curElong;
   }
   return null;
@@ -2030,6 +2137,17 @@ function updatePeriodCard(data) {
     `${c7Text} · 13letý cyklus Průvodců (Nimae-Jadskal): ${data.cycles.year13}/13.${c91Note} · Fáze Měsíce (${data.moon.phaseRila}): ${data.moon.phaseNote}`;
 }
 
+function openInEtheiea() {
+  saveLocationState();
+  const dt = getSelectedDateTime();
+  const dStr = `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}-${String(dt.getDate()).padStart(2, "0")}`;
+  const tStr = `${String(dt.getHours()).padStart(2, "0")}:${String(dt.getMinutes()).padStart(2, "0")}`;
+  try {
+    localStorage.setItem("arbion_etheiea_prefill_v1", JSON.stringify({ date: dStr, time: tStr }));
+  } catch (_) {}
+  window.location.href = `./etheiea.html?date=${encodeURIComponent(dStr)}&time=${encodeURIComponent(tStr)}`;
+}
+
 function updateVectorFlora(data, vectorState) {
   const { terrain, isDay, rain, temp } = vectorState;
   const trees = [];
@@ -2148,6 +2266,9 @@ function setLocation(lat, lon, name, options = {}) {
   if (options.terrain) {
     document.getElementById("terrainSelect").value = options.terrain;
   }
+  if (typeof options.defaultM === "number") {
+    document.getElementById("inputM").value = String(options.defaultM);
+  }
 
   syncPresetDropdownSelection();
   saveLocationState();
@@ -2178,7 +2299,8 @@ async function searchCity() {
       lat: p.lat,
       lon: p.lon,
       meta: p.group === "Arbion" ? "Arbionská lokalita" : "Česko (offline)",
-      defaultTerrain: p.defaultTerrain || null
+      defaultTerrain: p.defaultTerrain || null,
+      defaultM: typeof p.defaultM === "number" ? p.defaultM : null
     }));
 
   let remoteHits = [];
@@ -2195,7 +2317,8 @@ async function searchCity() {
             lat: r.latitude,
             lon: r.longitude,
             meta: regionParts.join(" · "),
-            defaultTerrain: null
+            defaultTerrain: null,
+            defaultM: null
           };
         });
       }
@@ -2227,7 +2350,10 @@ async function searchCity() {
     btn.addEventListener("click", () => {
       document.getElementById("citySearchInput").value = item.name;
       resBox.classList.add("hidden");
-      setLocation(item.lat, item.lon, item.name, { terrain: item.defaultTerrain });
+      setLocation(item.lat, item.lon, item.name, {
+        terrain: item.defaultTerrain,
+        defaultM: item.defaultM
+      });
     });
     resBox.appendChild(btn);
   });
@@ -2269,6 +2395,25 @@ function useGPS() {
   }, { enableHighAccuracy: true, timeout: 10000 });
 }
 
+function isSelectedTimeLive(dt) {
+  return Math.abs(dt.getTime() - Date.now()) <= 3 * 3600 * 1000;
+}
+
+function updateWeatherStatusLine(dt) {
+  const statusEl = document.getElementById("weatherStatus");
+  const coordStr = `${state.lat.toFixed(4)}° N, ${state.lon.toFixed(4)}° E`;
+  if (!isSelectedTimeLive(dt)) {
+    const estTemp = Math.round(10 + 11 * Math.sin((getSunLongitude(dt) - 20) * DEG));
+    statusEl.textContent = `${state.locationName} (${coordStr}) · Režim časového posunu: vektor Pole odvozen astronomicky z vybraného data a sezónního odhadu (~${estTemp} °C).`;
+    return;
+  }
+  if (state.weather) {
+    statusEl.textContent = `${state.locationName} (${coordStr}) · Online data: ${state.weather.temperature_2m} °C · vlhkost ${state.weather.relative_humidity_2m} % · srážky ${state.weather.precipitation} mm · vítr ${state.weather.wind_speed_10m} km/h`;
+  } else {
+    statusEl.textContent = `${state.locationName} (${coordStr}) · Offline režim: vektor Pole Lesní Síly odvozen z denní doby, sezóny a terénu.`;
+  }
+}
+
 async function fetchWeather() {
   const statusEl = document.getElementById("weatherStatus");
   const coordStr = `${state.lat.toFixed(4)}° N, ${state.lon.toFixed(4)}° E`;
@@ -2279,10 +2424,8 @@ async function fetchWeather() {
     if (!res.ok) throw new Error("HTTP error");
     const json = await res.json();
     state.weather = json.current;
-    statusEl.textContent = `${state.locationName} (${coordStr}) · Online data: ${state.weather.temperature_2m} °C · vlhkost ${state.weather.relative_humidity_2m} % · srážky ${state.weather.precipitation} mm · vítr ${state.weather.wind_speed_10m} km/h`;
   } catch (err) {
     state.weather = null;
-    statusEl.textContent = `${state.locationName} (${coordStr}) · Offline režim: vektor Pole Lesní Síly odvozen z denní doby, sezóny a terénu.`;
   }
   updateVectorOnly();
 }
@@ -2291,9 +2434,14 @@ function updateVectorOnly(existingData) {
   const terrain = document.getElementById("terrainSelect").value;
   const dt = getSelectedDateTime();
   const data = existingData || computeFullState(dt);
-  const isDay = state.weather ? state.weather.is_day === 1 : (dt >= data.sunToday.sunrise && dt < data.sunToday.sunset);
-  const rain = state.weather ? state.weather.precipitation > 0.1 : false;
-  const temp = state.weather ? state.weather.temperature_2m : 12;
+  const useLiveWeather = Boolean(state.weather) && isSelectedTimeLive(dt);
+
+  const isDay = useLiveWeather
+    ? state.weather.is_day === 1
+    : (dt >= data.sunToday.sunrise && dt < data.sunToday.sunset);
+  const rain = useLiveWeather ? state.weather.precipitation > 0.1 : false;
+  const seasonalTemp = 10 + 11 * Math.sin((data.sunLon - 20) * DEG);
+  const temp = useLiveWeather ? state.weather.temperature_2m : seasonalTemp;
 
   let angle = 0, title = "", desc = "";
   if (terrain === "wetland") {
@@ -2322,14 +2470,124 @@ function updateVectorOnly(existingData) {
   document.getElementById("vectorTitle").textContent = title;
   document.getElementById("vectorDesc").textContent = desc;
 
+  updateWeatherStatusLine(dt);
   updateVectorFlora(data, { terrain, isDay, rain, temp });
 }
 
 // =========================================================================
-// 8. UI AKTUALIZACE & SERVICE WORKER
+// 8. TERÉNNÍ ZÁPISNÍK POUTNÍKA
+// =========================================================================
+function loadNotes() {
+  try {
+    const raw = localStorage.getItem(NOTES_STORAGE_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch (_) {
+    return [];
+  }
+}
+
+function saveNotes(notes) {
+  try {
+    localStorage.setItem(NOTES_STORAGE_KEY, JSON.stringify(notes));
+  } catch (_) {}
+}
+
+function addNote() {
+  const input = document.getElementById("noteInput");
+  const text = input.value.trim();
+  if (!text) return;
+
+  const dt = getSelectedDateTime();
+  const data = computeFullState(dt);
+  const notes = loadNotes();
+  notes.unshift({
+    id: Date.now(),
+    arbion: `${data.monthObj.rila} ${data.arb.dayNum}`,
+    greg: `${data.isoVarda} ${fmtTime(dt)}`,
+    place: state.locationName,
+    arith: data.arithKana.toFixed(1),
+    vector: document.getElementById("vectorTitle").textContent,
+    text
+  });
+  saveNotes(notes);
+  input.value = "";
+  renderNotes();
+}
+
+function deleteNote(id) {
+  const notes = loadNotes().filter(n => n.id !== id);
+  saveNotes(notes);
+  renderNotes();
+}
+
+function renderNotes() {
+  const el = document.getElementById("notesList");
+  const notes = loadNotes();
+  if (!notes.length) {
+    el.innerHTML = `<div class="muted-note" style="margin-top:2px;">Zatím žádné terénní zápisy.</div>`;
+    return;
+  }
+  el.innerHTML = "";
+  notes.forEach(n => {
+    const item = document.createElement("div");
+    item.className = "note-item";
+
+    const head = document.createElement("div");
+    head.className = "note-head";
+    const meta = document.createElement("span");
+    meta.textContent = `${n.arbion} (${n.greg}) · ${n.place} · AK ${n.arith}`;
+
+    const delBtn = document.createElement("button");
+    delBtn.type = "button";
+    delBtn.className = "note-del";
+    delBtn.textContent = "Smazat";
+    delBtn.onclick = () => deleteNote(n.id);
+
+    head.appendChild(meta);
+    head.appendChild(delBtn);
+
+    const body = document.createElement("div");
+    body.textContent = n.text;
+
+    item.appendChild(head);
+    item.appendChild(body);
+    el.appendChild(item);
+  });
+}
+
+function exportNotesMd() {
+  const notes = loadNotes();
+  if (!notes.length) {
+    alert("Zápisník je zatím prázdný.");
+    return;
+  }
+  const lines = ["# Lesní zápisník (Arbion)", ""];
+  notes.forEach(n => {
+    lines.push(`## ${n.arbion} — ${n.greg}`);
+    lines.push(`- **Lokalita:** ${n.place}`);
+    lines.push(`- **Arith-Kana:** ${n.arith}`);
+    if (n.vector) lines.push(`- **Vektor Pole:** ${n.vector}`);
+    lines.push("", n.text, "");
+  });
+  const blob = new Blob([lines.join("\n")], { type: "text/markdown;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "lesni-zapisnik.md";
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+}
+
+// =========================================================================
+// 9. UI AKTUALIZACE & SERVICE WORKER
 // =========================================================================
 function getSelectedDateTime() {
   const dStr = document.getElementById("gregDateInput").value;
+  if (!dStr) return new Date();
   const tStr = document.getElementById("gregTimeInput").value || "12:00";
   const [y, m, d] = dStr.split("-").map(Number);
   const [hh, mm] = tStr.split(":").map(Number);
@@ -2510,7 +2768,10 @@ if ("serviceWorker" in navigator) {
     const chosen = PRESET_PLACES.find(p => p.id === placeSel.value);
     if (!chosen) return;
     document.getElementById("cityResults").classList.add("hidden");
-    setLocation(chosen.lat, chosen.lon, chosen.name, { terrain: chosen.defaultTerrain });
+    setLocation(chosen.lat, chosen.lon, chosen.name, {
+      terrain: chosen.defaultTerrain,
+      defaultM: chosen.defaultM
+    });
   });
 
   document.getElementById("citySearchInput").addEventListener("keydown", (e) => {
@@ -2553,6 +2814,7 @@ if ("serviceWorker" in navigator) {
   document.getElementById("gregDateInput").value = `${y}-${m}-${d}`;
   document.getElementById("gregTimeInput").value = `${hh}:${mm}`;
 
+  renderNotes();
   setLocation(startLoc.lat, startLoc.lon, startLoc.name, {
     terrain: startLoc.terrain || "forest"
   });
@@ -2560,4 +2822,3 @@ if ("serviceWorker" in navigator) {
 </script>
 </body>
 </html>
-
