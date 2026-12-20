@@ -1,14 +1,13 @@
-```json
 {
-  "name": "Dael-Nalun — Arbionský orloj",
-  "short_name": "Dael-Nalun",
-  "description": "Arbionský orloj, převodník času, praxe období a výpočet Indexu Průlomu (Arith-Kana).",
+  "name": "Arbion — Dael-Nalun, Etheiea & Mapa",
+  "short_name": "Arbion",
+  "description": "Arbionský orloj Dael-Nalun, generátor lesních glyfů Etheiea a terénní Mapa Poutníka.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "background_color": "#0b100d",
   "theme_color": "#0e1410",
-  "orientation": "portrait-primary",
+  "orientation": "any",
   "icons": [
     {
       "src": "./icon.svg",
@@ -16,6 +15,43 @@
       "type": "image/svg+xml",
       "purpose": "any"
     }
+  ],
+  "shortcuts": [
+    {
+      "name": "Dael-Nalun (Orloj)",
+      "short_name": "Dael-Nalun",
+      "url": "./index.html",
+      "icons": [
+        {
+          "src": "./icon.svg",
+          "sizes": "any",
+          "type": "image/svg+xml"
+        }
+      ]
+    },
+    {
+      "name": "Etheiea (Glyfy)",
+      "short_name": "Etheiea",
+      "url": "./etheiea.html",
+      "icons": [
+        {
+          "src": "./icon.svg",
+          "sizes": "any",
+          "type": "image/svg+xml"
+        }
+      ]
+    },
+    {
+      "name": "Mapa Poutníka",
+      "short_name": "Mapa",
+      "url": "./mapa.html",
+      "icons": [
+        {
+          "src": "./icon.svg",
+          "sizes": "any",
+          "type": "image/svg+xml"
+        }
+      ]
+    }
   ]
 }
-```
