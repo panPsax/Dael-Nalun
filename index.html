@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" id="metaThemeColor" content="#0e1410" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <title>Arbion — Dael-Nalun</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <link rel="stylesheet" href="./css/tokens.css" />
+  <link rel="stylesheet" href="./css/app.css" />
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="header-brand">
+        <h1 id="headerTitle">Dael-Nalun</h1>
+        <div class="subtitle" id="headerSubtitle">—</div>
+      </div>
+
+      <nav class="header-nav" aria-label="Hlavní navigace">
+        <button type="button" class="nav-pill active" data-route="orloj">Orloj</button>
+        <button type="button" class="nav-pill" data-route="zapisnik">Zápisník</button>
+        <button type="button" class="nav-pill" data-route="mapa">Mapa</button>
+        <button type="button" class="nav-pill" data-route="etheiea">Etheiea</button>
+        <button type="button" class="nav-pill" data-route="rila">Ríla</button>
+      </nav>
+
+      <div class="header-actions">
+        <button type="button" class="icon-btn" id="quickNowBtn" title="Nastavit aktuální čas (Nyní)" aria-label="Nastavit aktuální čas">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="9"/>
+            <polyline points="12 7 12 12 15.5 14"/>
+          </svg>
+        </button>
+        <button type="button" class="icon-btn theme-toggle" id="themeToggleBtn" title="Přepnout vizuální podobu (Lesní / Organická)" aria-label="Přepnout vizuální režim">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+            <path d="M12 2.5 C7.5 6.8 6.5 17.2 12 21.5 C17.5 17.2 16.5 6.8 12 2.5 Z"/>
+            <line x1="12" y1="6" x2="12" y2="18" stroke-width="1.3"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="app-main">
+    <section id="view-orloj" class="view active" aria-label="Orloj Dael-Nalun"></section>
+    <section id="view-zapisnik" class="view" aria-label="Jednotný zápisník"></section>
+    <section id="view-mapa" class="view" aria-label="Terénní mapa"></section>
+    <section id="view-etheiea" class="view" aria-label="Generátor glyfů Etheiea"></section>
+    <section id="view-rila" class="view" aria-label="Lexikon a skladač Ríly"></section>
+  </main>
+
+  <nav class="bottom-nav" aria-label="Mobilní navigace">
+    <button type="button" class="bnav-btn active" data-route="orloj">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+        <path d="M12 3 C18 7, 18 17, 12 21 C6 17, 6 7, 12 3 Z"/>
+        <circle cx="12" cy="12" r="2.6"/>
+      </svg>
+      <span>Orloj</span>
+    </button>
+    <button type="button" class="bnav-btn" data-route="zapisnik">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 0-3 3V4z"/>
+        <line x1="9" y1="9" x2="15" y2="9"/>
+        <line x1="9" y1="13" x2="14" y2="13"/>
+      </svg>
+      <span>Zápisník</span>
+    </button>
+    <button type="button" class="bnav-btn" data-route="mapa">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+        <polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/>
+        <line x1="9" y1="3" x2="9" y2="18"/>
+        <line x1="15" y1="6" x2="15" y2="21"/>
+      </svg>
+      <span>Mapa</span>
+    </button>
+    <button type="button" class="bnav-btn" data-route="etheiea">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="9"/>
+        <polygon points="12,5 18,16 6,16"/>
+      </svg>
+      <span>Etheiea</span>
+    </button>
+    <button type="button" class="bnav-btn" data-route="rila">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
+        <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+      </svg>
+      <span>Ríla</span>
+    </button>
+  </nav>
+
+  <div id="toastRoot" class="toast-root" aria-live="polite"></div>
+  <div id="modalRoot" class="modal-root hidden" role="dialog" aria-modal="true"></div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>
